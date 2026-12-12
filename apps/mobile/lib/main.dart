@@ -34,7 +34,349 @@ class Cr3s1aApp extends StatelessWidget {
         labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
       ),
     ),
-    home: const HomeShell(),
+    home: const WelcomeFlow(),
+  );
+}
+
+class WelcomeFlow extends StatefulWidget {
+  const WelcomeFlow({super.key});
+
+  @override
+  State<WelcomeFlow> createState() => _WelcomeFlowState();
+}
+
+class _WelcomeFlowState extends State<WelcomeFlow> {
+  bool showForm = false;
+  bool createAccount = false;
+  bool entered = false;
+  bool obscurePassword = true;
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  void continueDemo() {
+    if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Preencha e-mail e senha para continuar.')),
+      );
+      return;
+    }
+    setState(() => entered = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (entered) return const HomeShell();
+
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFF6F1FF), Color(0xFFEDE4FF), Color(0xFFF9F6FF)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -85,
+              right: -90,
+              child: _glowCircle(250, const Color(0xFFD8C5FF)),
+            ),
+            Positioned(
+              bottom: -100,
+              left: -105,
+              child: _glowCircle(270, const Color(0xFFE2D5FF)),
+            ),
+            SafeArea(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                child: showForm ? _buildForm() : _buildWelcome(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _glowCircle(double size, Color color) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .48),
+      shape: BoxShape.circle,
+    ),
+  );
+
+  Widget _buildWelcome() => SingleChildScrollView(
+    key: const ValueKey('welcome'),
+    padding: const EdgeInsets.fromLTRB(28, 30, 28, 32),
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: MediaQuery.of(context).size.height - 95,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 92,
+            height: 92,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              gradient: const LinearGradient(
+                colors: [Color(0xFFA783FF), Color(0xFF6738DF)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: purple.withValues(alpha: .25),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.auto_graph_rounded,
+              size: 52,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 22),
+          const Text(
+            'CR3S1A',
+            style: TextStyle(
+              color: ink,
+              fontSize: 32,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -1.2,
+            ),
+          ),
+          const SizedBox(height: 7),
+          const Text(
+            'Sua vida financeira\nno controle.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFF655780),
+              fontSize: 17,
+              height: 1.35,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Organize suas finanças, acompanhe suas metas e evolua com mais tranquilidade.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: muted, fontSize: 11, height: 1.6),
+          ),
+          const SizedBox(height: 34),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => setState(() {
+                showForm = true;
+                createAccount = false;
+              }),
+              child: const Text('Entrar'),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () => setState(() {
+                showForm = true;
+                createAccount = true;
+              }),
+              child: const Text('Criar conta'),
+            ),
+          ),
+          const SizedBox(height: 25),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.lock_outline_rounded, size: 13, color: muted),
+              SizedBox(width: 6),
+              Text(
+                'Uma experiência financeira mais organizada',
+                style: TextStyle(color: muted, fontSize: 9),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _buildForm() => SingleChildScrollView(
+    key: const ValueKey('access-form'),
+    padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        IconButton(
+          onPressed: () => setState(() => showForm = false),
+          icon: const Icon(Icons.arrow_back_rounded),
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: purple,
+          ),
+        ),
+        const SizedBox(height: 23),
+        Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            gradient: const LinearGradient(
+              colors: [Color(0xFFA783FF), Color(0xFF6738DF)],
+            ),
+          ),
+          child: const Icon(
+            Icons.auto_graph_rounded,
+            color: Colors.white,
+            size: 29,
+          ),
+        ),
+        const SizedBox(height: 22),
+        Text(
+          createAccount ? 'Crie sua conta!' : 'Bem-vindo de volta!',
+          style: const TextStyle(
+            color: ink,
+            fontSize: 25,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -.7,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          createAccount
+              ? 'Comece a organizar sua vida financeira.'
+              : 'Faça login para continuar sua jornada financeira.',
+          style: const TextStyle(color: muted, fontSize: 11),
+        ),
+        const SizedBox(height: 27),
+        TextField(
+          controller: emailController,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'E-mail',
+            hintText: 'seuemail@exemplo.com',
+            prefixIcon: Icon(Icons.mail_outline_rounded),
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 13),
+        TextField(
+          controller: passwordController,
+          obscureText: obscurePassword,
+          decoration: InputDecoration(
+            labelText: 'Senha',
+            prefixIcon: const Icon(Icons.lock_outline_rounded),
+            suffixIcon: IconButton(
+              onPressed: () => setState(() => obscurePassword = !obscurePassword),
+              icon: Icon(
+                obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+              ),
+            ),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        if (!createAccount)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('A recuperação de senha será conectada à API.'),
+                ),
+              ),
+              child: const Text('Esqueci minha senha'),
+            ),
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: Text(
+              'Ao criar sua conta, você concorda com os termos e a política de privacidade.',
+              style: TextStyle(color: muted, fontSize: 9, height: 1.5),
+            ),
+          ),
+        const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: continueDemo,
+            child: Text(createAccount ? 'Criar conta' : 'Entrar'),
+          ),
+        ),
+        const SizedBox(height: 18),
+        const Row(
+          children: [
+            Expanded(child: Divider(color: Color(0xFFE6DFF0))),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Text('ou continue com', style: TextStyle(color: muted, fontSize: 9)),
+            ),
+            Expanded(child: Divider(color: Color(0xFFE6DFF0))),
+          ],
+        ),
+        const SizedBox(height: 15),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Google será conectado futuramente.')),
+                ),
+                icon: const Icon(Icons.g_mobiledata_rounded, size: 22),
+                label: const Text('Google'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('GitHub será conectado futuramente.')),
+                ),
+                icon: const Icon(Icons.code_rounded, size: 18),
+                label: const Text('GitHub'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Center(
+          child: TextButton(
+            onPressed: () => setState(() => createAccount = !createAccount),
+            child: Text(
+              createAccount
+                  ? 'Já tem uma conta? Entrar'
+                  : 'Ainda não tem conta? Criar conta',
+            ),
+          ),
+        ),
+        const SizedBox(height: 5),
+        const Center(
+          child: Text(
+            'Modo demonstração · A autenticação ainda não está conectada.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: muted, fontSize: 8),
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -418,7 +760,7 @@ class _HomeShellState extends State<HomeShell> {
           _profileOption(Icons.person_outline_rounded, 'Editar perfil'),
           _profileOption(Icons.lock_outline_rounded, 'Segurança'),
           _profileOption(Icons.notifications_none_rounded, 'Notificações'),
-          _profileOption(Icons.workspace_premium_outlined, 'Planos e assinatura'),
+          _profileOption(Icons.workspace_premium_outlined, 'Planos e assinatura', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MobilePlansPage()))),
           _profileOption(Icons.help_outline_rounded, 'Ajuda e suporte'),
         ]),
       )),
@@ -427,12 +769,78 @@ class _HomeShellState extends State<HomeShell> {
     ],
   );
 
-  Widget _profileOption(IconData icon, String title) => ListTile(
+  Widget _profileOption(IconData icon, String title, {VoidCallback? onTap}) => ListTile(
     contentPadding: EdgeInsets.zero,
     leading: Icon(icon, color: purple, size: 20),
     title: Text(title, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w600)),
     trailing: const Icon(Icons.chevron_right_rounded, color: muted, size: 19),
-    onTap: () {},
+    onTap: onTap ?? () {},
+  );
+}
+
+class MobilePlansPage extends StatelessWidget {
+  const MobilePlansPage({super.key});
+
+  Widget _planCard(BuildContext context, String name, String price, String period, String description, List<String> features, {bool highlighted = false, bool current = false}) {
+    final color = name == 'Premium' ? const Color(0xFFD89A3C) : purple;
+    return Card(
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: highlighted ? const LinearGradient(colors: [Color(0xFFF8F3FF), Colors.white], begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
+          border: highlighted ? Border.all(color: const Color(0xFFBBA1F6)) : null,
+        ),
+        padding: const EdgeInsets.all(18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(width: 39, height: 39, decoration: BoxDecoration(color: color.withValues(alpha: .11), borderRadius: BorderRadius.circular(12)), child: Icon(name == 'Free' ? Icons.wallet_outlined : name == 'Pro' ? Icons.bolt_rounded : Icons.workspace_premium_rounded, color: color)),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, style: const TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w900)),
+              Text(description, style: const TextStyle(color: muted, fontSize: 9)),
+            ])),
+            if (highlighted) const Text('POPULAR', style: TextStyle(color: purple, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .8)),
+          ]),
+          const SizedBox(height: 17),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(price, style: const TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900)),
+            const SizedBox(width: 5),
+            Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(period, style: const TextStyle(color: muted, fontSize: 9))),
+          ]),
+          const SizedBox(height: 14),
+          SizedBox(width: double.infinity, child: current
+            ? OutlinedButton(onPressed: null, child: const Text('Plano atual'))
+            : FilledButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('A assinatura $name será ativada quando o billing for integrado.'))), child: Text('Assinar $name'))),
+          const SizedBox(height: 13),
+          const Divider(color: Color(0xFFF0ECF6)),
+          const SizedBox(height: 7),
+          const Text('O QUE ESTÁ INCLUÍDO', style: TextStyle(color: muted, fontSize: 8, letterSpacing: 1, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          ...features.map((feature) => Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: Row(children: [const Icon(Icons.check_circle_rounded, color: Color(0xFF269B74), size: 15), const SizedBox(width: 8), Expanded(child: Text(feature, style: const TextStyle(color: Color(0xFF6F6682), fontSize: 10))) ]),
+          )),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Planos', style: TextStyle(fontWeight: FontWeight.w800)), backgroundColor: const Color(0xFFF7F4FF)),
+    body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 28), children: [
+      const Text('Escolha como quer evoluir.', style: TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900, letterSpacing: -.7)),
+      const SizedBox(height: 6),
+      const Text('Planos pensados para cada momento da sua organização financeira.', style: TextStyle(color: muted, fontSize: 10, height: 1.5)),
+      const SizedBox(height: 18),
+      _planCard(context, 'Free', 'Grátis', 'para sempre', 'Para começar a se organizar.', ['Controle de receitas e despesas', 'Até 3 metas financeiras', 'Resumo mensal', 'Acesso em um dispositivo'], current: true),
+      const SizedBox(height: 12),
+      _planCard(context, 'Pro', 'R\\$ 19,90', '/mês', 'Mais clareza para evoluir.', ['Tudo do plano Free', 'Metas ilimitadas', 'Relatórios avançados', 'Sincronização entre dispositivos', 'Exportação de dados'], highlighted: true),
+      const SizedBox(height: 12),
+      _planCard(context, 'Premium', 'R\\$ 29,90', '/mês', 'Sua vida financeira em outro nível.', ['Tudo do plano Pro', 'Insights inteligentes', 'Planejamento avançado', 'Suporte prioritário', 'Novos recursos primeiro']),
+      const SizedBox(height: 12),
+      const Text('Valores demonstrativos. A cobrança ainda não está integrada.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 9)),
+    ]),
   );
 }
 
