@@ -31,8 +31,12 @@ class Cr3s1aApp extends StatelessWidget {
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFEDE5FF),
         height: 72,
-        labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+        labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
       ),
+    ),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.12)),
+      child: child!,
     ),
     home: const WelcomeFlow(),
   );
@@ -225,7 +229,7 @@ class _WelcomeFlowState extends State<WelcomeFlow> {
       children: [
         IconButton(
           onPressed: () => setState(() => showForm = false),
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const Icon(Icons.close_rounded),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white,
             foregroundColor: purple,
@@ -399,7 +403,7 @@ class _HomeShellState extends State<HomeShell> {
   int selected = 0;
   int transactionFilter = 0;
   final List<FinanceTransaction> transactions = [
-    const FinanceTransaction('Salário', 'Renda mensal · Hoje, 09:30', 5200, true, Icons.south_west_rounded),
+    const FinanceTransaction('Salário', 'Renda mensal · Hoje, 09:30', 5200, true, Icons.add_card_rounded),
     const FinanceTransaction('Supermercado', 'Alimentação · Hoje, 08:15', 284.90, false, Icons.shopping_basket_outlined),
     const FinanceTransaction('Internet', 'Moradia · Ontem, 18:42', 119.90, false, Icons.wifi_rounded),
   ];
@@ -425,8 +429,8 @@ class _HomeShellState extends State<HomeShell> {
               const SizedBox(height: 16),
               SegmentedButton<bool>(
                 segments: const [
-                  ButtonSegment(value: false, label: Text('Despesa'), icon: Icon(Icons.north_east_rounded)),
-                  ButtonSegment(value: true, label: Text('Receita'), icon: Icon(Icons.south_west_rounded)),
+                  ButtonSegment(value: false, label: Text('Despesa'), icon: Icon(Icons.receipt_long_rounded)),
+                  ButtonSegment(value: true, label: Text('Receita'), icon: Icon(Icons.add_card_rounded)),
                 ],
                 selected: {income},
                 onSelectionChanged: (v) => setSheetState(() => income = v.first),
@@ -442,7 +446,7 @@ class _HomeShellState extends State<HomeShell> {
                   if (title.text.trim().isEmpty || amount == null || amount <= 0) return;
                   Navigator.pop(context, FinanceTransaction(
                     title.text.trim(), 'Adicionada agora', amount, income,
-                    income ? Icons.south_west_rounded : Icons.receipt_long_rounded,
+                    income ? Icons.add_card_rounded : Icons.receipt_long_rounded,
                   ));
                 },
                 child: const Text('Salvar transação'),
@@ -463,7 +467,24 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(child: Column(children: [
       _topBar(),
-      Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: _content())),
+      Expanded(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            final slide = Tween<Offset>(
+              begin: const Offset(.025, 0),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(position: slide, child: child),
+            );
+          },
+          child: _content(),
+        ),
+      ),
     ])),
     floatingActionButton: selected < 4 ? FloatingActionButton(
       onPressed: addTransaction,
@@ -477,7 +498,7 @@ class _HomeShellState extends State<HomeShell> {
       onDestinationSelected: (index) => setState(() => selected = index),
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Início'),
-        NavigationDestination(icon: Icon(Icons.swap_horiz_rounded), label: 'Transações'),
+        NavigationDestination(icon: Icon(Icons.receipt_long_rounded), label: 'Transações'),
         NavigationDestination(icon: Icon(Icons.track_changes_outlined), selectedIcon: Icon(Icons.track_changes_rounded), label: 'Metas'),
         NavigationDestination(icon: Icon(Icons.insert_chart_outlined_rounded), selectedIcon: Icon(Icons.insert_chart_rounded), label: 'Relatórios'),
         NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Perfil'),
@@ -530,13 +551,7 @@ class _HomeShellState extends State<HomeShell> {
     children: [
       _balanceCard(),
       const SizedBox(height: 11),
-      Row(children: [
-        Expanded(child: _quickAccess('Transações', Icons.swap_horiz_rounded, () => setState(() => selected = 1))),
-        const SizedBox(width: 9),
-        Expanded(child: _quickAccess('Metas', Icons.track_changes_rounded, () => setState(() => selected = 2))),
-        const SizedBox(width: 9),
-        Expanded(child: _quickAccess('Relatórios', Icons.bar_chart_rounded, () => setState(() => selected = 3))),
-      ]),
+      _quickAccessTabs(),
       const SizedBox(height: 14),
       _flowCard(),
       const SizedBox(height: 14),
@@ -544,17 +559,109 @@ class _HomeShellState extends State<HomeShell> {
     ],
   );
 
-  Widget _quickAccess(String label, IconData icon, VoidCallback onTap) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(16),
-    child: Card(child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 7),
-      child: Column(children: [
-        Container(width: 34, height: 34, decoration: BoxDecoration(color: lavender, borderRadius: BorderRadius.circular(11)), child: Icon(icon, color: purple, size: 19)),
-        const SizedBox(height: 7),
-        Text(label, style: const TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w700)),
-      ]),
-    )),
+  Widget _quickAccessTabs() => DefaultTabController(
+    length: 3,
+    child: Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TabBar(
+              isScrollable: false,
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+              indicator: BoxDecoration(
+                color: lavender,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              labelColor: purple,
+              unselectedLabelColor: muted,
+              labelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800),
+              unselectedLabelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+              tabs: const [
+                Tab(icon: Icon(Icons.receipt_long_rounded, size: 17), text: 'Transações'),
+                Tab(icon: Icon(Icons.track_changes_rounded, size: 17), text: 'Metas'),
+                Tab(icon: Icon(Icons.bar_chart_rounded, size: 17), text: 'Relatórios'),
+              ],
+            ),
+            const SizedBox(height: 7),
+            SizedBox(
+              height: 68,
+              child: TabBarView(
+                children: [
+                  _quickTabContent(
+                    Icons.receipt_long_rounded,
+                    'Suas movimentações',
+                    'Consulte entradas e despesas.',
+                    'Abrir transações',
+                    () => setState(() => selected = 1),
+                  ),
+                  _quickTabContent(
+                    Icons.track_changes_rounded,
+                    'Metas financeiras',
+                    'Acompanhe seu progresso.',
+                    'Ver minhas metas',
+                    () => setState(() => selected = 2),
+                  ),
+                  _quickTabContent(
+                    Icons.bar_chart_rounded,
+                    'Relatórios',
+                    'Veja sua evolução financeira.',
+                    'Abrir relatórios',
+                    () => setState(() => selected = 3),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _quickTabContent(
+    IconData icon,
+    String title,
+    String detail,
+    String action,
+    VoidCallback onTap,
+  ) => Row(
+    children: [
+      Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: lavender,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: purple, size: 20),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 3),
+            Text(detail, style: const TextStyle(color: muted, fontSize: 9)),
+          ],
+        ),
+      ),
+      const SizedBox(width: 5),
+      TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: purple,
+          textStyle: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+          visualDensity: VisualDensity.compact,
+        ),
+        child: Text(action),
+      ),
+    ],
   );
 
   Widget _balanceCard() => Card(
@@ -575,7 +682,7 @@ class _HomeShellState extends State<HomeShell> {
         const Text('R\$ 4.850,75', style: TextStyle(color: ink, fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: -.8)),
         const SizedBox(height: 5),
         const Row(children: [
-          Icon(Icons.trending_up_rounded, color: Color(0xFF259B74), size: 14),
+          Icon(Icons.percent_rounded, color: Color(0xFF259B74), size: 14),
           SizedBox(width: 3),
           Text('+ 12,4%', style: TextStyle(color: Color(0xFF259B74), fontSize: 9, fontWeight: FontWeight.w800)),
           SizedBox(width: 4),
@@ -787,7 +894,7 @@ class _HomeShellState extends State<HomeShell> {
     contentPadding: EdgeInsets.zero,
     leading: Icon(icon, color: purple, size: 20),
     title: Text(title, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w600)),
-    trailing: const Icon(Icons.chevron_right_rounded, color: muted, size: 19),
+    trailing: null,
     onTap: onTap ?? () {},
   );
 }

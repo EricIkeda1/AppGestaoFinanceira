@@ -1,9 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import {
-  Activity, ArrowDownLeft, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown,
+  Activity, Bell, CalendarDays, Check, ChevronDown,
   CircleHelp, Cloud, CreditCard, Crown, FileChartColumnIncreasing, Home,
   LayoutDashboard, LockKeyhole, LogOut, Menu, MoreHorizontal, Plus, Search,
-  Settings, ShieldCheck, Sparkles, Target, TrendingDown, TrendingUp, Wallet,
+  Settings, ShieldCheck, Sparkles, Target, Wallet,
   X, Zap, Filter, Download,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -40,7 +40,7 @@ const categoryData = [
 const initialTransactions:Transaction[] = [
   {id:1,title:'Restaurante',category:'Alimentação',date:'Hoje, 12:45',amount:89.90,kind:'Despesa',icon:CreditCard},
   {id:2,title:'Compras',category:'Mercado',date:'Hoje, 10:30',amount:129.90,kind:'Despesa',icon:Wallet},
-  {id:3,title:'Salário',category:'Renda mensal',date:'Ontem, 09:15',amount:7200,kind:'Receita',icon:ArrowDownLeft},
+  {id:3,title:'Salário',category:'Renda mensal',date:'Ontem, 09:15',amount:7200,kind:'Receita',icon:Wallet},
   {id:4,title:'Conta de luz',category:'Moradia',date:'Dia 10, 12:10',amount:210,kind:'Despesa',icon:Zap},
   {id:5,title:'Academia',category:'Saúde',date:'Dia 09, 08:12',amount:89.90,kind:'Despesa',icon:Activity},
 ];
@@ -80,7 +80,7 @@ function App() {
   function saveTransaction(e:FormEvent<HTMLFormElement>){
     e.preventDefault();const value=Number(amount.replace(',','.'));
     if(!description.trim()||!Number.isFinite(value)||value<=0)return;
-    setTransactions(current=>[{id:Date.now(),title:description.trim(),category:kind==='Receita'?'Receita adicionada':'Despesa adicionada',date:'Agora',amount:value,kind,icon:kind==='Receita'?ArrowDownLeft:CreditCard},...current]);
+    setTransactions(current=>[{id:Date.now(),title:description.trim(),category:kind==='Receita'?'Receita adicionada':'Despesa adicionada',date:'Agora',amount:value,kind,icon:kind==='Receita'?Wallet:CreditCard},...current]);
     setDescription('');setAmount('');setTransactionOpen(false);setPage('Transações');notify('Transação adicionada nesta demonstração.');
   }
   function saveGoal(e:FormEvent<HTMLFormElement>){
@@ -115,6 +115,7 @@ function App() {
           {(page==='Dashboard'||page==='Transações')&&<button className="button-primary" onClick={()=>setTransactionOpen(true)}><Plus size={16}/> Nova transação</button>}
         </div></div>
 
+        <div key={page} className="page-transition">
         {page==='Dashboard'&&<Dashboard transactions={transactions} goals={goals} totals={totals} privacy={privacy} setPrivacy={setPrivacy} goTransactions={()=>navigate('Transações')} goGoals={()=>navigate('Metas')} goPage={navigate}/>}
         {page==='Transações'&&<TransactionsPage transactions={filtered} query={query} setQuery={setQuery} filter={filter} setFilter={setFilter}/>}
         {page==='Metas'&&<GoalsPage goals={goals} onNew={()=>setGoalOpen(true)}/>}
@@ -122,12 +123,13 @@ function App() {
         {page==='Planejamento'&&<PlanningPage totals={totals}/>}
         {page==='Configurações'&&<SettingsPage notify={notify}/>}
         {page==='Planos'&&<PlansPage onChoose={()=>notify('Assinaturas serão ativadas na etapa de billing.')}/>}
+        </div>
 
         <footer className="cr3-footer"><div className="footer-logo"><img src="/assets/cr3s1a-mark.svg" alt=""/><b>CR3S1A</b></div><span>Planeje. Controle. Conquiste.</span><div className="footer-right"><span>Feito com <b>♥</b> por EYI</span><i/><span>Sua evolução financeira começa aqui.</span></div></footer>
       </div>
     </section>
 
-    {transactionOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTransactionOpen(false);}}><form className="cr3-modal" onSubmit={saveTransaction}><div className="modal-head"><div><span className="eyebrow">MOVIMENTAÇÃO FINANCEIRA</span><h2>Nova transação</h2></div><button type="button" className="modal-x" onClick={()=>setTransactionOpen(false)}><X size={18}/></button></div><div className="kind-switch"><button type="button" className={kind==='Despesa'?'selected expense':''} onClick={()=>setKind('Despesa')}><TrendingDown size={15}/> Despesa</button><button type="button" className={kind==='Receita'?'selected income':''} onClick={()=>setKind('Receita')}><TrendingUp size={15}/> Receita</button></div><label className="form-field">Descrição<input autoFocus required value={description} onChange={e=>setDescription(e.target.value)} placeholder="Ex.: mercado, salário..."/></label><label className="form-field">Valor<input required inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0,00"/></label><p className="demo-warning">Demonstração: o registro fica nesta sessão e ainda não é enviado ao banco.</p><button className="button-primary modal-save" type="submit">Salvar transação <ArrowUpRight size={15}/></button></form></div>}
+    {transactionOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTransactionOpen(false);}}><form className="cr3-modal" onSubmit={saveTransaction}><div className="modal-head"><div><span className="eyebrow">MOVIMENTAÇÃO FINANCEIRA</span><h2>Nova transação</h2></div><button type="button" className="modal-x" onClick={()=>setTransactionOpen(false)}><X size={18}/></button></div><div className="kind-switch"><button type="button" className={kind==='Despesa'?'selected expense':''} onClick={()=>setKind('Despesa')}><CreditCard size={15}/> Despesa</button><button type="button" className={kind==='Receita'?'selected income':''} onClick={()=>setKind('Receita')}><Plus size={15}/> Receita</button></div><label className="form-field">Descrição<input autoFocus required value={description} onChange={e=>setDescription(e.target.value)} placeholder="Ex.: mercado, salário..."/></label><label className="form-field">Valor<input required inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0,00"/></label><p className="demo-warning">Demonstração: o registro fica nesta sessão e ainda não é enviado ao banco.</p><button className="button-primary modal-save" type="submit">Salvar transação</button></form></div>}
     {goalOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setGoalOpen(false);}}><form className="cr3-modal" onSubmit={saveGoal}><div className="modal-head"><div><span className="eyebrow">SEU PRÓXIMO OBJETIVO</span><h2>Criar nova meta</h2></div><button type="button" className="modal-x" onClick={()=>setGoalOpen(false)}><X size={18}/></button></div><label className="form-field">Nome da meta<input autoFocus required value={goalName} onChange={e=>setGoalName(e.target.value)} placeholder="Ex.: Reserva de emergência"/></label><label className="form-field">Valor desejado<input required inputMode="decimal" value={goalAmount} onChange={e=>setGoalAmount(e.target.value)} placeholder="0,00"/></label><p className="demo-warning">Meta demonstrativa, ainda sem persistência no banco de dados.</p><button className="button-primary modal-save" type="submit">Criar meta <Target size={15}/></button></form></div>}
     {toast&&<div className="cr3-toast"><Check size={16}/>{toast}</div>}
   </main>;
@@ -146,14 +148,14 @@ function Dashboard({transactions,goals,totals,privacy,setPrivacy,goTransactions,
       <div className="reference-summary-grid">
         <article className="reference-metric">
           <span className="reference-metric-icon wallet-tone"><Wallet size={22}/></span>
-          <div><small>Saldo total</small><strong>{privacy?'••••••••':'R$ 4.850,75'}</strong><em><TrendingUp size={12}/> +12,4%</em></div>
+          <div><small>Saldo total</small><strong>{privacy?'••••••••':'R$ 4.850,75'}</strong><em>+12,4%</em></div>
         </article>
         <article className="reference-metric">
           <span className="reference-metric-icon goal-tone"><Target size={22}/></span>
           <div><small>Metas</small><strong>70%</strong><em className="neutral-meta">3 de 4 metas</em></div>
         </article>
         <article className="reference-metric">
-          <span className="reference-metric-icon expense-tone"><ArrowUpRight size={22}/></span>
+          <span className="reference-metric-icon expense-tone"><CreditCard size={22}/></span>
           <div><small>Despesas</small><strong>{privacy?'••••••':'R$ 1.120,90'}</strong><em className="negative-meta">+8,3%</em></div>
         </article>
       </div>
@@ -167,7 +169,7 @@ function Dashboard({transactions,goals,totals,privacy,setPrivacy,goTransactions,
       <div className="reference-card-heading"><div><h2>Transações</h2><p>Movimentações recentes</p></div><button className="reference-add" onClick={()=>goPage('Transações')}><Plus size={13}/> Nova transação</button></div>
       <div className="reference-filters">{(['Todas','Receita','Despesa'] as const).map(item=><button key={item} className={kindFilter===item?'active':''} onClick={()=>setKindFilter(item==='Receita'?'Receita':item==='Despesa'?'Despesa':'Todas')}>{item==='Receita'?'Receitas':item==='Despesa'?'Despesas':item}</button>)}</div>
       <div className="reference-transaction-list">{visibleTransactions.slice(0,4).map(item=><TransactionRow key={item.id} item={item}/>)}</div>
-      <button className="reference-see-all" onClick={goTransactions}>Ver todas as transações <ArrowUpRight size={13}/></button>
+      <button className="reference-see-all" onClick={goTransactions}>Ver todas as transações</button>
     </section>
 
     <section className="surface-card reference-goals">
@@ -175,7 +177,7 @@ function Dashboard({transactions,goals,totals,privacy,setPrivacy,goTransactions,
       <div className="featured-goal reference-featured-goal"><div className="large-ring"><div><b>70%</b></div></div><div><strong>Viagem de férias</strong><span>R$ 3.500,00 / R$ 5.000,00</span></div><div className="trip-thumbnail"><span>✦</span></div></div>
       <h3 className="reference-subheading">Minhas Metas</h3>
       <div className="reference-mini-goals">{goals.slice(1,3).map(goal=><MiniGoal key={goal.id} goal={goal}/>)}</div>
-      <button className="reference-see-all" onClick={goGoals}>Gerenciar metas <ArrowUpRight size={13}/></button>
+      <button className="reference-see-all" onClick={goGoals}>Gerenciar metas</button>
     </section>
 
     <section className="reference-bottom-panels">
@@ -188,7 +190,7 @@ function Dashboard({transactions,goals,totals,privacy,setPrivacy,goTransactions,
         <div className="reference-card-heading"><div className="bottom-panel-title"><CalendarDays size={18}/><h2>Planejamento Financeiro</h2></div></div>
         <p>Organize seus gastos por categoria.</p>
         <div className="budget-mini-list">{[{label:'Alimentação',value:30},{label:'Moradia',value:25},{label:'Transporte',value:15},{label:'Lazer',value:10}].map((item,i)=><div key={item.label}><span className={`budget-category-icon tone-${i}`}>{['●','⌂','↗','◆'][i]}</span><b>{item.label}</b><div className="budget-mini-track"><i style={{width:`${item.value*2.5}%`}}/></div><strong>{item.value}%</strong></div>)}</div>
-        <button className="reference-see-all" onClick={()=>goPage('Planejamento')}>Ver planejamento <ArrowUpRight size={13}/></button>
+        <button className="reference-see-all" onClick={()=>goPage('Planejamento')}>Ver planejamento</button>
       </article>
 
       <article className="surface-card reference-bottom-card settings-mini">
@@ -197,7 +199,7 @@ function Dashboard({transactions,goals,totals,privacy,setPrivacy,goTransactions,
         <button onClick={()=>goPage('Configurações')}><Bell size={15}/><span>Notificações</span><i className="setting-switch on"/></button>
         <button onClick={()=>goPage('Configurações')}><Sparkles size={15}/><span>Personalização</span><i className="setting-switch"/></button>
         <button onClick={()=>goPage('Configurações')}><ShieldCheck size={15}/><span>Segurança</span><ChevronDown size={14}/></button>
-        <button className="reference-see-all" onClick={()=>goPage('Configurações')}>Abrir configurações <ArrowUpRight size={13}/></button>
+        <button className="reference-see-all" onClick={()=>goPage('Configurações')}>Abrir configurações</button>
       </article>
 
       <article className="surface-card reference-bottom-card plans-mini">
@@ -224,7 +226,7 @@ function TransactionRow({item}:{item:Transaction}){
 
 function TransactionsPage({transactions,query,setQuery,filter,setFilter}:{transactions:Transaction[];query:string;setQuery:(v:string)=>void;filter:'Todas'|Kind;setFilter:(v:'Todas'|Kind)=>void}){
   const income=transactions.filter(t=>t.kind==='Receita').reduce((s,t)=>s+t.amount,0);const expense=transactions.filter(t=>t.kind==='Despesa').reduce((s,t)=>s+t.amount,0);
-  return <div className="page-stack"><div className="mini-kpis"><MetricCard title="Receitas no período" value={money(income)} icon={ArrowDownLeft} tone="green"/><MetricCard title="Despesas no período" value={money(expense)} icon={ArrowUpRight} tone="peach"/><MetricCard title="Movimentações" value={String(transactions.length).padStart(2,'0')} icon={Activity} tone="violet"/></div><section className="surface-card page-table"><div className="table-heading"><div><h2>Histórico de transações</h2><p>Pesquise e filtre suas movimentações.</p></div><div className="table-tools"><label className="search-box"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar transação"/></label><button className="filter-action"><Filter size={15}/> Filtros</button></div></div><div className="filter-pills">{(['Todas','Receita','Despesa'] as const).map(v=><button key={v} className={filter===v?'selected':''} onClick={()=>setFilter(v)}>{v}</button>)}</div><div className="transaction-list full-list">{transactions.map(item=><TransactionRow key={item.id} item={item}/>) }{transactions.length===0&&<div className="empty-table"><img src="/assets/empty-wallet.svg" alt=""/><b>Nenhuma transação encontrada</b><span>Experimente mudar os filtros da busca.</span></div>}</div><div className="table-footer">Mostrando {transactions.length} movimentações <span>Dados demonstrativos</span></div></section></div>;
+  return <div className="page-stack"><div className="mini-kpis"><MetricCard title="Receitas no período" value={money(income)} icon={Wallet} tone="green"/><MetricCard title="Despesas no período" value={money(expense)} icon={CreditCard} tone="peach"/><MetricCard title="Movimentações" value={String(transactions.length).padStart(2,'0')} icon={Activity} tone="violet"/></div><section className="surface-card page-table"><div className="table-heading"><div><h2>Histórico de transações</h2><p>Pesquise e filtre suas movimentações.</p></div><div className="table-tools"><label className="search-box"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar transação"/></label><button className="filter-action"><Filter size={15}/> Filtros</button></div></div><div className="filter-pills">{(['Todas','Receita','Despesa'] as const).map(v=><button key={v} className={filter===v?'selected':''} onClick={()=>setFilter(v)}>{v}</button>)}</div><div className="transaction-list full-list">{transactions.map(item=><TransactionRow key={item.id} item={item}/>) }{transactions.length===0&&<div className="empty-table"><img src="/assets/empty-wallet.svg" alt=""/><b>Nenhuma transação encontrada</b><span>Experimente mudar os filtros da busca.</span></div>}</div><div className="table-footer">Mostrando {transactions.length} movimentações <span>Dados demonstrativos</span></div></section></div>;
 }
 
 function MetricCard({title,value,icon:Icon,tone}:{title:string;value:string;icon:LucideIcon;tone:string}){
@@ -242,7 +244,7 @@ function GoalCard({goal}:{goal:GoalItem}){
 }
 
 function ReportsPage({totals}:{totals:Record<Kind,number>}){
-  return <div className="page-stack"><div className="mini-kpis"><MetricCard title="Receitas totais" value={money(totals.Receita)} icon={TrendingUp} tone="green"/><MetricCard title="Despesas totais" value={money(totals.Despesa)} icon={TrendingDown} tone="peach"/><MetricCard title="Saldo líquido" value={money(totals.Receita-totals.Despesa)} icon={Wallet} tone="violet"/></div><div className="reports-layout"><article className="surface-card report-chart-panel"><div className="panel-heading"><div><h2>Visão financeira</h2><p>Comparativo anual de receitas e despesas.</p></div><button className="period-select">2026 <ChevronDown size={13}/></button></div><div className="report-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={flow} margin={{top:15,right:12,left:-15,bottom:0}}><defs><linearGradient id="rIncome" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7543E8" stopOpacity={.25}/><stop offset="100%" stopColor="#7543E8" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#F0EBF7" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip formatter={v=>money(Number(v))}/><Area dataKey="income" name="Receitas" type="monotone" stroke="#7543E8" fill="url(#rIncome)"/><Area dataKey="expenses" name="Despesas" type="monotone" stroke="#EF9D78" fill="#EF9D7820"/></AreaChart></ResponsiveContainer></div></article><article className="surface-card category-card"><div className="panel-heading"><div><h2>Despesas por categoria</h2><p>Distribuição dos seus gastos.</p></div></div><div className="donut-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={54} outerRadius={76} paddingAngle={4} stroke="none">{categoryData.map(d=><Cell key={d.name} fill={d.fill}/>)}</Pie><Tooltip formatter={v=>`${v}%`}/></PieChart></ResponsiveContainer><div className="donut-label"><b>100%</b><small>Total</small></div></div><div className="category-legend">{categoryData.map(d=><div key={d.name}><span><i style={{background:d.fill}}/>{d.name}</span><b>{d.value}%</b></div>)}</div></article></div></div>;
+  return <div className="page-stack"><div className="mini-kpis"><MetricCard title="Receitas totais" value={money(totals.Receita)} icon={Activity} tone="green"/><MetricCard title="Despesas totais" value={money(totals.Despesa)} icon={CreditCard} tone="peach"/><MetricCard title="Saldo líquido" value={money(totals.Receita-totals.Despesa)} icon={Wallet} tone="violet"/></div><div className="reports-layout"><article className="surface-card report-chart-panel"><div className="panel-heading"><div><h2>Visão financeira</h2><p>Comparativo anual de receitas e despesas.</p></div><button className="period-select">2026 <ChevronDown size={13}/></button></div><div className="report-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={flow} margin={{top:15,right:12,left:-15,bottom:0}}><defs><linearGradient id="rIncome" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7543E8" stopOpacity={.25}/><stop offset="100%" stopColor="#7543E8" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#F0EBF7" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip formatter={v=>money(Number(v))}/><Area dataKey="income" name="Receitas" type="monotone" stroke="#7543E8" fill="url(#rIncome)"/><Area dataKey="expenses" name="Despesas" type="monotone" stroke="#EF9D78" fill="#EF9D7820"/></AreaChart></ResponsiveContainer></div></article><article className="surface-card category-card"><div className="panel-heading"><div><h2>Despesas por categoria</h2><p>Distribuição dos seus gastos.</p></div></div><div className="donut-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={54} outerRadius={76} paddingAngle={4} stroke="none">{categoryData.map(d=><Cell key={d.name} fill={d.fill}/>)}</Pie><Tooltip formatter={v=>`${v}%`}/></PieChart></ResponsiveContainer><div className="donut-label"><b>100%</b><small>Total</small></div></div><div className="category-legend">{categoryData.map(d=><div key={d.name}><span><i style={{background:d.fill}}/>{d.name}</span><b>{d.value}%</b></div>)}</div></article></div></div>;
 }
 
 function PlanningPage({totals}:{totals:Record<Kind,number>}){
@@ -255,7 +257,7 @@ function SettingsPage({notify}:{notify:(s:string)=>void}){
 }
 
 function SettingsRow({icon:Icon,title,subtitle,onClick}:{icon:LucideIcon;title:string;subtitle:string;onClick:()=>void}){
-  return <button className="surface-card settings-row" onClick={onClick}><i><Icon size={19}/></i><span><b>{title}</b><small>{subtitle}</small></span><ArrowUpRight size={16}/></button>;
+  return <button className="surface-card settings-row" onClick={onClick}><i><Icon size={19}/></i><span><b>{title}</b><small>{subtitle}</small></span></button>;
 }
 
 function PlansPage({onChoose}:{onChoose:()=>void}){
