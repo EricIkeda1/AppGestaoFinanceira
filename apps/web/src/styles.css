@@ -444,7 +444,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #9c7af955;outline-off
 .reference-mini-goals{display:grid;gap:3px}
 .reference-mini-goals .mini-goal-row{gap:7px;padding:7px 0}
 .reference-mini-goals .mini-goal-row strong{font-size:8px;color:#1b1740}.reference-mini-goals .mini-goal-row small{font-size:7px}
-.reference-bottom-panels{grid-column:1/-1;display:grid;grid-template-columns:1.03fr 1.12fr 1fr 1.14fr;gap:13px;min-width:0}
+.reference-bottom-panels{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;min-width:0}
 .reference-bottom-card{min-width:0;min-height:188px;padding:14px 14px 11px}
 .bottom-panel-title{display:flex;align-items:center;gap:8px;min-width:0;color:#7138e5}
 .bottom-panel-title h2{font-size:12px;white-space:nowrap}
