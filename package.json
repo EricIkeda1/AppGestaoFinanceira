@@ -10,7 +10,9 @@
     "dev:api": "npm run start:dev --workspace @cr3s1a/api",
     "dev:web": "npm run dev --workspace @cr3s1a/web",
     "build:api": "npm run build --workspace @cr3s1a/api",
-    "build:web": "npm run build --workspace @cr3s1a/web"
+    "build:web": "npm run build --workspace @cr3s1a/web",
+    "prisma:generate": "npm run prisma:generate --workspace @cr3s1a/api",
+    "prisma:validate": "npm run prisma:validate --workspace @cr3s1a/api"
   },
   "engines": {
     "node": ">=20.0.0"
