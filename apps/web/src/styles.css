@@ -6,7 +6,7 @@
   background: #f5f1ff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --purple: #7041dc;
+  --purple: #6A3DFF;
   --purple-dark: #28135e;
   --purple-2: #8d63f5;
   --lavender: #eee7ff;
@@ -18,11 +18,11 @@
 body { margin: 0; min-width: 320px; min-height: 100vh; background: #f5f1ff; }
 button, input { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
-.app-shell { min-height: 100vh; display: flex; position: relative; isolation: isolate; background: radial-gradient(ellipse at 92% -5%, rgba(193,171,255,.34), transparent 32%), radial-gradient(ellipse at 35% 105%, rgba(205,189,255,.28), transparent 38%), #f7f4ff; }
+.app-shell { min-height: 100vh; display: flex; position: relative; isolation: isolate; background: url('/assets/dashboard-glow.svg') center top / cover fixed, #f7f4ff; }
 .app-shell:before { content:''; position:fixed; z-index:-1; pointer-events:none; width:470px; height:470px; border-radius:50%; right:-230px; top:140px; background:linear-gradient(135deg,rgba(145,105,245,.09),rgba(255,255,255,0)); filter:blur(4px); }
 .sidebar { width:252px; background:linear-gradient(180deg,#fff 0%,#fcfaff 100%); border-right:1px solid rgba(229,220,247,.8); padding:25px 17px 19px; display:flex; flex-direction:column; flex-shrink:0; position:sticky; top:0; height:100vh; box-shadow:8px 0 28px rgba(48,24,104,.025); z-index:20; }
 .brand { display:flex; align-items:center; gap:10px; color:#25184a; text-decoration:none; margin:0 7px 42px; min-height:43px; }
-.brand-symbol { width:42px; height:42px; display:grid; place-items:center; border-radius:14px; color:white; background:linear-gradient(145deg,#a783ff,#6738df 74%); box-shadow:0 7px 16px rgba(112,65,220,.25); }
+.brand-symbol-image { width:42px; height:42px; flex-shrink:0; border-radius:14px; box-shadow:0 7px 16px rgba(112,65,220,.16); }
 .brand-name { font:800 20px Manrope,sans-serif; letter-spacing:-.8px; }
 .brand-name small { display:block; font:700 7px 'DM Sans'; letter-spacing:1.15px; color:#9a91b0; margin-top:2px; }
 .workspace-label { font-size:9px; font-weight:700; letter-spacing:1.3px; color:#aaa2bb; padding:0 12px; margin-bottom:11px; }
