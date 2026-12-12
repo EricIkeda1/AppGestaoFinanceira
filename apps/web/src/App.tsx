@@ -24,6 +24,7 @@ const navigation: {label:Page; icon:LucideIcon}[] = [
 ];
 const preferences: {label:Page; icon:LucideIcon}[] = [
   {label:'Configurações',icon:Settings},
+  {label:'Planos',icon:Crown},
 ];
 const flow = [
   {month:'Jan',income:3200,expenses:2100},{month:'Fev',income:3900,expenses:2500},
@@ -202,14 +203,7 @@ function Dashboard({transactions,goals,totals,privacy,setPrivacy,goTransactions,
         <button className="reference-see-all" onClick={()=>goPage('Configurações')}>Abrir configurações</button>
       </article>
 
-      <article className="surface-card reference-bottom-card plans-mini">
-        <div className="reference-card-heading"><div className="bottom-panel-title"><Crown size={18}/><h2>Planos</h2></div><button className="reference-text-link" onClick={()=>goPage('Planos')}>Ver todos</button></div>
-        <div className="plan-mini-grid">
-          <div><i><Wallet size={15}/></i><b>Gratuito</b><small>Recursos básicos</small><strong>Ativo</strong></div>
-          <div className="pro-mini"><i><Sparkles size={15}/></i><b>Pro</b><small>R$ 18,90/mês</small><strong>Assinar</strong></div>
-          <div><i><Crown size={15}/></i><b>Premium</b><small>R$ 29,90/mês</small><strong>Assinar</strong></div>
-        </div>
-      </article>
+
     </section>
   </div>;
 }
