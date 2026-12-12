@@ -13,7 +13,9 @@ A pasta **packages/contracts** poderá concentrar contratos, convenções e docu
 ## 2. Persistência
 
 - Neon PostgreSQL será o banco relacional.
-- Prisma será responsável pelo acesso aos dados, schema e migrações.
+- Prisma ORM 7 será responsável pelo acesso aos dados e schema. O runtime usa um papel de leitura restrita para consultar o catálogo de planos no Neon.
+- A estrutura inicial foi provisionada no Neon: `users`, `plans` e `subscriptions`. A tabela `plans` contém Free, Pro e Premium e é a fonte de verdade dos preços e recursos.
+- A conexão `DATABASE_URL` da API não tem acesso de leitura a `users` ou `subscriptions`. Uma conexão administrativa separada deve ser usada apenas para migrations após o baseline do histórico Prisma.
 - Entidades pertencentes a uma conta deverão carregar uma referência explícita ao seu proprietário/tenant.
 - Restrições e índices no banco deverão reforçar as regras de integridade e isolamento.
 
