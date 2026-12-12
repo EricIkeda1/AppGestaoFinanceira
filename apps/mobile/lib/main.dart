@@ -31,11 +31,11 @@ class Cr3s1aApp extends StatelessWidget {
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFEDE5FF),
         height: 72,
-        labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+        labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
       ),
     ),
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.10)),
+      data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.12)),
       child: child!,
     ),
     home: const WelcomeFlow(),
@@ -894,7 +894,7 @@ class _HomeShellState extends State<HomeShell> {
     contentPadding: EdgeInsets.zero,
     leading: Icon(icon, color: purple, size: 20),
     title: Text(title, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w600)),
-    trailing: const Icon(Icons.circle_outlined, color: muted, size: 19),
+    trailing: null,
     onTap: onTap ?? () {},
   );
 }
