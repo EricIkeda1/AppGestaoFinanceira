@@ -28,7 +28,7 @@ O CR3S1A é um produto SaaS de gestão financeira pessoal, com experiência web 
 
 ## Identidade visual
 
-A interface segue a referência visual CR3S1A: roxo e lavanda, fundos com brilhos suaves, superfícies claras com bordas discretas, cards arredondados, gráficos em gradiente e detalhes de glassmorphism. A web inclui sidebar, status de nuvem e sincronização, Dashboard, Transações, Metas, Relatórios, Planejamento, Configurações e Planos. O mobile usa Flutter com Material 3.
+A interface segue a referência visual CR3S1A: roxo e lavanda, fundos com brilhos suaves, superfícies claras com bordas discretas, cards arredondados, gráficos em gradiente e detalhes de glassmorphism. A web inclui sidebar, status de nuvem e sincronização, Dashboard, Transações, Metas, Relatórios, Planejamento, Configurações e Planos. O mobile usa Flutter com Material 3 e inclui boas-vindas, login/cadastro demonstrativos, Dashboard, Transações, Metas, Relatórios, Perfil e catálogo de planos.
 
 Consulte [o guia de identidade visual](docs/identidade-visual.md) e os arquivos SVG em `apps/web/public/assets/`.
 
@@ -84,7 +84,7 @@ O workflow `.github/workflows/quality-checks.yml` executa o build web e a análi
 
 ## Estado atual e limitações
 
-As interfaces web e mobile incluem dados de demonstração. O cadastro local de transações/metas ainda não persiste no banco e não sincroniza entre dispositivos. Login, autenticação real, API financeira, Prisma/Neon, isolamento multi-tenant, billing, webhooks e painel administrativo continuam pendentes. Não use esta versão para armazenar dados financeiros reais.
+As interfaces web e mobile incluem dados de demonstração. O cadastro local de transações/metas ainda não persiste no banco e não sincroniza entre dispositivos. Login/cadastro real, autenticação com provedores, API financeira, Prisma/Neon, isolamento multi-tenant, billing, webhooks e painel administrativo continuam pendentes. Não use esta versão para armazenar dados financeiros reais.
 
 ## Arquitetura e planejamento
 

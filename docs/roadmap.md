@@ -54,6 +54,8 @@ O desenvolvimento é incremental. Uma etapa só deve ser considerada concluída 
 - [x] Construir base Flutter com Material 3.
 - [x] Criar navegação e telas-base de Início, Transações, Metas, Relatórios e Perfil.
 - [x] Criar fluxo local demonstrativo de nova transação.
+- [x] Criar telas demonstrativas de boas-vindas, login e cadastro.
+- [x] Criar catálogo mobile dos planos Free, Pro e Premium.
 - [ ] Autenticação integrada à API.
 - [ ] Persistência e sincronização com web.
 - [ ] Tratamento de conectividade e modo offline.
