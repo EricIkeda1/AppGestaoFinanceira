@@ -397,6 +397,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int selected = 0;
+  int transactionFilter = 0;
   final List<FinanceTransaction> transactions = [
     const FinanceTransaction('Salário', 'Renda mensal · Hoje, 09:30', 5200, true, Icons.south_west_rounded),
     const FinanceTransaction('Supermercado', 'Alimentação · Hoje, 08:15', 284.90, false, Icons.shopping_basket_outlined),
@@ -464,12 +465,12 @@ class _HomeShellState extends State<HomeShell> {
       _topBar(),
       Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: _content())),
     ])),
-    floatingActionButton: selected < 2 ? FloatingActionButton.extended(
+    floatingActionButton: selected < 4 ? FloatingActionButton(
       onPressed: addTransaction,
       backgroundColor: purple,
       foregroundColor: Colors.white,
-      icon: const Icon(Icons.add_rounded),
-      label: const Text('Adicionar', style: TextStyle(fontWeight: FontWeight.w700)),
+      tooltip: 'Nova transação',
+      child: const Icon(Icons.add_rounded, size: 25),
     ) : null,
     bottomNavigationBar: NavigationBar(
       selectedIndex: selected,
@@ -639,7 +640,9 @@ class _HomeShellState extends State<HomeShell> {
     ]));
   }
 
-  Widget _transactionsPage() => ListView(
+  Widget _transactionsPage() {
+    final visibleTransactions = transactions.where((item) => transactionFilter == 0 || (transactionFilter == 1 ? item.income : !item.income)).toList();
+    return ListView(
     key: const ValueKey('transactions'),
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
     children: [
@@ -656,12 +659,32 @@ class _HomeShellState extends State<HomeShell> {
         child: Column(children: [
           const Row(children: [Expanded(child: Text('Todas as movimentações', style: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w800))), Icon(Icons.tune_rounded, color: muted, size: 19)]),
           const SizedBox(height: 8),
-          ...transactions.map(_transactionTile),
+          Row(children: [
+            _transactionFilterChip('Todas', 0),
+            const SizedBox(width: 6),
+            _transactionFilterChip('Receitas', 1),
+            const SizedBox(width: 6),
+            _transactionFilterChip('Despesas', 2),
+          ]),
+          const SizedBox(height: 7),
+          ...visibleTransactions.map(_transactionTile),
         ]),
       )),
       const SizedBox(height: 12),
       const Text('Dados demonstrativos nesta versão.', style: TextStyle(color: muted, fontSize: 10)),
     ],
+  );
+  }
+
+  Widget _transactionFilterChip(String label, int index) => ChoiceChip(
+    label: Text(label),
+    selected: transactionFilter == index,
+    onSelected: (_) => setState(() => transactionFilter = index),
+    labelStyle: TextStyle(color: transactionFilter == index ? Colors.white : muted, fontSize: 9, fontWeight: FontWeight.w700),
+    selectedColor: purple,
+    backgroundColor: const Color(0xFFF6F2FC),
+    side: BorderSide.none,
+    visualDensity: VisualDensity.compact,
   );
 
   Widget _miniSummary(String title, String amount, bool good) => Card(child: Padding(
@@ -678,9 +701,27 @@ class _HomeShellState extends State<HomeShell> {
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
     children: [
       _heading('SEUS OBJETIVOS', 'Metas financeiras', 'Pequenos passos constroem grandes conquistas.'),
-      const SizedBox(height: 18),
-      _goal('Viagem de férias', 'R\$ 3.500 de R\$ 5.000', .70, Icons.flight_takeoff_rounded),
-      const SizedBox(height: 12),
+      const SizedBox(height: 17),
+      Card(child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(children: [
+          SizedBox(width: 70, height: 70, child: Stack(alignment: Alignment.center, children: [
+            const CircularProgressIndicator(value: .70, strokeWidth: 7, backgroundColor: Color(0xFFECE5F8), color: purple),
+            const Text('70%', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 16)),
+          ])),
+          const SizedBox(width: 13),
+          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Viagem de férias', style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w800)),
+            SizedBox(height: 5),
+            Text('R\$ 3.500 de R\$ 5.000', style: TextStyle(color: muted, fontSize: 9)),
+            SizedBox(height: 6),
+            Text('Você está quase lá!', style: TextStyle(color: Color(0xFF259B74), fontSize: 9, fontWeight: FontWeight.w700)),
+          ])),
+        ]),
+      )),
+      const SizedBox(height: 14),
+      const Text('Minhas metas', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 13)),
+      const SizedBox(height: 8),
       _goal('Novo notebook', 'R\$ 1.200 de R\$ 3.000', .40, Icons.laptop_mac_rounded),
       const SizedBox(height: 12),
       _goal('Reserva de emergência', 'R\$ 2.400 de R\$ 10.000', .24, Icons.shield_outlined),
