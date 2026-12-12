@@ -1,8 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { AppController } from "./app.controller.js";
+import { AppService } from "./app.service.js";
 
-describe('AppController', () => {
+describe("AppController", () => {
   let controller: AppController;
 
   beforeEach(async () => {
@@ -14,11 +14,11 @@ describe('AppController', () => {
     controller = module.get<AppController>(AppController);
   });
 
-  it('deve informar que a API está saudável', () => {
+  it("deve informar que a API está saudável", () => {
     const result = controller.getHealth();
 
-    expect(result.name).toBe('CR3S1A API');
-    expect(result.status).toBe('ok');
+    expect(result.name).toBe("CR3S1A API");
+    expect(result.status).toBe("ok");
     expect(result.timestamp).toBeDefined();
   });
 });
