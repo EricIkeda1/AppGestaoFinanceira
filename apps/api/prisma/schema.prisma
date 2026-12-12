@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum SubscriptionStatus {
+  INCOMPLETE
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+
+  @@map("subscription_status")
+}
+
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+
+  @@map("billing_interval")
+}
+
+model User {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authSubject   String?        @unique @map("auth_subject")
+  email         String         @unique
+  fullName      String?        @map("full_name")
+  role          UserRole       @default(USER)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  subscriptions Subscription[]
+
+  @@map("users")
+}
+
+model Plan {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code          String         @unique @db.VarChar(30)
+  name          String         @db.VarChar(80)
+  description   String
+  monthlyPrice  Decimal        @default(0) @map("monthly_price") @db.Decimal(10, 2)
+  annualPrice   Decimal        @default(0) @map("annual_price") @db.Decimal(10, 2)
+  currency      String         @default("BRL") @db.Char(3)
+  features      Json           @default("[]")
+  limits        Json           @default("{}")
+  isActive      Boolean        @default(true) @map("is_active")
+  sortOrder     Int            @default(0) @map("sort_order")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  subscriptions Subscription[]
+
+  @@index([isActive, sortOrder])
+  @@map("plans")
+}
+
+model Subscription {
+  id                     String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                 String             @map("user_id") @db.Uuid
+  planId                 String             @map("plan_id") @db.Uuid
+  status                 SubscriptionStatus @default(INCOMPLETE)
+  billingInterval        BillingInterval    @default(MONTHLY) @map("billing_interval")
+  unitPrice              Decimal            @map("unit_price") @db.Decimal(10, 2)
+  currency               String             @default("BRL") @db.Char(3)
+  provider               String?            @db.VarChar(40)
+  providerSubscriptionId String?            @unique @map("provider_subscription_id")
+  currentPeriodStart     DateTime?           @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd       DateTime?           @map("current_period_end") @db.Timestamptz(6)
+  cancelAtPeriodEnd      Boolean            @default(false) @map("cancel_at_period_end")
+  startedAt              DateTime           @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt                DateTime?          @map("ended_at") @db.Timestamptz(6)
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  plan                   Plan               @relation(fields: [planId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, status])
+  @@index([planId])
+  @@index([currentPeriodEnd])
+  @@map("subscriptions")
+}
