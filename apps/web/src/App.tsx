@@ -1,7 +1,7 @@
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChevronDown, CircleHelp,
   CreditCard, LayoutDashboard, LogOut, Plus, Settings, Target, Wallet,
-  CalendarDays, TrendingUp,
+  CalendarDays, TrendingUp, BarChart3, CalendarRange, SlidersHorizontal, Crown, Cloud, ShieldCheck, RefreshCw,
 } from 'lucide-react';
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -37,12 +37,15 @@ function App() {
         <nav>
           <a className="nav-item active" href="#"><LayoutDashboard size={18}/> Visão geral</a>
           <a className="nav-item" href="#"><Wallet size={18}/> Transações</a>
-          <a className="nav-item" href="#"><Target size={18}/> Metas financeiras</a>
-          <a className="nav-item" href="#"><CreditCard size={18}/> Contas</a>
+          <a className="nav-item" href="#metas"><Target size={18}/> Metas financeiras</a>
+          <a className="nav-item" href="#transacoes"><CreditCard size={18}/> Transações</a>
+          <a className="nav-item" href="#relatorios"><BarChart3 size={18}/> Relatórios</a>
+          <a className="nav-item" href="#planejamento"><CalendarRange size={18}/> Planejamento</a>
         </nav>
         <div className="workspace-label secondary-label">PREFERÊNCIAS</div>
         <nav>
-          <a className="nav-item" href="#"><Settings size={18}/> Configurações</a>
+          <a className="nav-item" href="#configuracoes"><Settings size={18}/> Configurações</a>
+          <a className="nav-item" href="#planos"><Crown size={18}/> Planos</a>
           <a className="nav-item" href="#"><CircleHelp size={18}/> Central de ajuda</a>
         </nav>
         <div className="sidebar-bottom">
@@ -55,6 +58,7 @@ function App() {
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> Visão geral</div>
           <div className="top-actions">
+            <div className="system-status"><span><Cloud size={13}/> Dados na nuvem</span><span><ShieldCheck size={13}/> Dados protegidos</span><span><RefreshCw size={12}/> Sincronizado</span></div>
             <button className="icon-button" aria-label="Notificações"><Bell size={18}/><i/></button>
             <div className="profile"><div className="avatar">EY</div><span><strong>Eric Yuji</strong><small>Plano gratuito</small></span><ChevronDown size={15}/></div>
           </div>
@@ -88,7 +92,7 @@ function App() {
           </section>
 
           <section className="lower-grid">
-            <article className="panel chart-panel">
+            <article className="panel chart-panel" id="relatorios">
               <div className="panel-heading">
                 <div><h2>Fluxo financeiro</h2><p className="muted">Acompanhe suas receitas e despesas ao longo do ano.</p></div>
                 <button className="period-button"><CalendarDays size={14}/> Este ano <ChevronDown size={13}/></button>
@@ -112,7 +116,7 @@ function App() {
               </div>
             </article>
 
-            <article className="panel goal-panel">
+            <article className="panel goal-panel" id="metas">
               <div className="panel-heading"><div><h2>Suas metas</h2><p className="muted">Cada passo aproxima você dos seus sonhos.</p></div><Target size={19} className="goal-icon"/></div>
               <div className="goal-feature">
                 <div className="goal-ring"><strong>70%</strong></div>
@@ -126,13 +130,15 @@ function App() {
             </article>
           </section>
 
-          <section className="panel recent-panel">
+          <section className="panel recent-panel" id="transacoes">
             <div className="panel-heading"><div><h2>Transações recentes</h2><p className="muted">Suas últimas movimentações financeiras.</p></div><button className="text-button">Ver todas <ArrowUpRight size={13}/></button></div>
             <div className="transaction-list">{transactions.map((item) => { const Icon = item.icon; return <div className="transaction" key={item.title}><div className={`transaction-icon ${item.type}`}><Icon size={18}/></div><div className="transaction-info"><strong>{item.title}</strong><small>{item.category} · {item.date}</small></div><strong className={item.type === 'income' ? 'amount income' : 'amount'}>{item.amount}</strong></div>; })}</div>
           </section>
+          <section className="quick-settings" id="configuracoes"><div><span className="quick-settings-icon"><SlidersHorizontal size={17}/></span><div><strong>Seu espaço financeiro</strong><small>Personalize categorias, notificações e preferências da sua conta.</small></div></div><a href="#planos" id="planos"><Crown size={15}/> Conhecer planos</a></section>
           <footer className="footer">© 2026 CR3S1A <span>Planeje. Controle. Conquiste.</span><a href="#">Privacidade</a></footer>
         </div>
       </section>
+      <nav className="mobile-nav" aria-label="Navegação principal"><a className="selected" href="#"><LayoutDashboard size={19}/><span>Início</span></a><a href="#transacoes"><Wallet size={19}/><span>Transações</span></a><a href="#metas"><Target size={19}/><span>Metas</span></a><a href="#relatorios"><BarChart3 size={19}/><span>Relatórios</span></a><a href="#configuracoes"><Settings size={19}/><span>Perfil</span></a></nav>
     </main>
   );
 }
