@@ -110,7 +110,7 @@ function App() {
         <div className="topbar-end"><span className="top-status"><Cloud size={14}/> SaaS na nuvem</span><span className="top-status"><ShieldCheck size={14}/> Dados protegidos</span><span className="top-status"><Activity size={14}/> Sincronizado agora</span><button className="notification-button" onClick={()=>notify('Você está em dia.')} aria-label="Notificações"><Bell size={17}/><i/></button><button className="account-chip" onClick={()=>navigate('Configurações')}><span className="account-avatar">EY</span><span><b>Eric Yuji</b><small>Plano Free</small></span><ChevronDown size={13}/></button></div>
       </header>
       <div className="cr3-content">
-        <div className="page-titlebar"><div><span className="eyebrow">{page==='Dashboard'?'SEU ESPAÇO FINANCEIRO':'CR3S1A · GESTÃO INTELIGENTE'}</span><h1>{page==='Dashboard'?<>Olá, Eric <span>👋</span></>:page}</h1><p>{description(page)}</p></div><div className="title-actions">
+        <div className="page-titlebar"><div><span className="eyebrow">{page==='Dashboard'?'SEU ESPAÇO FINANCEIRO':'CR3S1A · GESTÃO INTELIGENTE'}</span><h1>{page==='Dashboard'?<>Olá, Eric <span>👋</span></>:page}</h1><p>{pageDescription(page)}</p></div><div className="title-actions">
           {page==='Transações'&&<button className="button-outline" onClick={()=>notify('Exportação disponível após integração com o backend.')}><Download size={15}/> Exportar</button>}
           {page==='Metas'&&<button className="button-primary" onClick={()=>setGoalOpen(true)}><Plus size={16}/> Nova meta</button>}
           {(page==='Dashboard'||page==='Transações')&&<button className="button-primary" onClick={()=>setTransactionOpen(true)}><Plus size={16}/> Nova transação</button>}
@@ -134,7 +134,7 @@ function App() {
   </main>;
 }
 
-function description(page:Page){
+function pageDescription(page:Page){
   const values:Record<Page,string>={Dashboard:'Sua vida financeira em um só lugar. Planeje, acompanhe e evolua.',Transações:'Acompanhe suas receitas e despesas com clareza.',Metas:'Defina objetivos e acompanhe cada conquista.',Relatórios:'Transforme seus dados em decisões mais conscientes.',Planejamento:'Organize seu orçamento e dê direção ao seu dinheiro.',Configurações:'Gerencie seu perfil, preferências e segurança.',Planos:'Escolha a experiência que acompanha sua evolução financeira.'};
   return values[page];
 }
