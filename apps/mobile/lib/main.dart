@@ -585,17 +585,6 @@ class _HomeShellState extends State<HomeShell> {
     ),
   );
 
-  Widget _metric(String title, String value, IconData icon, Color color) => Card(child: Padding(
-    padding: const EdgeInsets.all(14),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Expanded(child: Text(title, style: const TextStyle(color: muted, fontSize: 10))), Icon(icon, color: color, size: 17)]),
-      const SizedBox(height: 11),
-      Text(value, style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 19)),
-      const SizedBox(height: 10),
-      ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: .7, minHeight: 5, backgroundColor: const Color(0xFFF0ECF6), color: color)),
-    ]),
-  ));
-
   Widget _flowCard() {
     const months = ['Jan','Fev','Mar','Abr','Mai','Jun'];
     return Card(child: Padding(
@@ -929,30 +918,6 @@ class _MiniLineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _BalanceDetail extends StatelessWidget {
-  const _BalanceDetail(this.title, this.value);
-  final String title;
-  final String value;
-  @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(title, style: const TextStyle(color: Color(0xFFCFC0F5), fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 1)),
-    const SizedBox(height: 4),
-    Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11)),
-  ]);
-}
-
-class _LegendDot extends StatelessWidget {
-  const _LegendDot({required this.color, required this.label});
-  final Color color;
-  final String label;
-  @override
-  Widget build(BuildContext context) => Row(children: [
-    Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-    const SizedBox(width: 5),
-    Text(label, style: const TextStyle(color: muted, fontSize: 9)),
-  ]);
 }
 
 String _money(double value) => 'R\$ ' + value.toStringAsFixed(2).replaceAll('.', ',');
