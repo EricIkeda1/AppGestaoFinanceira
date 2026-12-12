@@ -13,21 +13,19 @@ O CR3S1A é uma plataforma SaaS de gestão financeira pessoal, planejada para of
 - Painel administrativo para gestão da plataforma.
 - Privacidade, isolamento de dados e trilha de auditoria.
 
-## Arquitetura planejada
+## Tecnologias
 
 | Camada | Tecnologia |
 | --- | --- |
-| Aplicação web | React + TypeScript |
+| Aplicação web | React + TypeScript + Vite |
 | Aplicativo mobile | Flutter |
 | API | NestJS |
-| Banco de dados | Neon PostgreSQL |
-| ORM e migrações | Prisma |
-| Filas e processamento assíncrono | Redis + BullMQ |
-| Pagamentos | Integração com gateway a definir |
+| Banco de dados | PostgreSQL (Neon em produção) |
+| ORM e migrações | Prisma (a integrar) |
+| Filas | Redis + BullMQ (a integrar) |
+| Pagamentos | Gateway a definir |
 
-O projeto será organizado como um monorepo, mantendo aplicações e infraestrutura separadas por responsabilidade.
-
-## Estrutura planejada
+## Estrutura do repositório
 
 ```text
 AppGestaoFinanceira/
@@ -36,27 +34,85 @@ AppGestaoFinanceira/
 │   ├── api/                 # API NestJS
 │   └── mobile/              # Aplicativo Flutter
 ├── packages/
-│   └── contracts/           # Contratos e convenções compartilhadas
+│   └── contracts/           # Contratos compartilhados
 ├── infra/
-│   └── docker/              # Serviços locais e infraestrutura
-├── docs/                    # Arquitetura, decisões e planejamento
+│   └── docker/              # Serviços locais
+├── docs/                    # Arquitetura e planejamento
 ├── .env.example
-├── .gitignore
+├── package.json             # Workspaces npm
 └── README.md
 ```
 
-## Princípios técnicos
+## Requisitos
 
-1. **Multi-tenant:** cada usuário só poderá acessar os próprios dados; as regras de isolamento serão aplicadas na API e no banco.
+- Node.js 20 ou superior e npm.
+- Docker Desktop com Docker Compose.
+- Flutter SDK para executar o aplicativo mobile.
+
+## Executar o ambiente web e API
+
+Na raiz do repositório:
+
+```bash
+npm install
+```
+
+Suba os serviços locais:
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up -d
+```
+
+Crie seu arquivo de ambiente local a partir do exemplo:
+
+```bash
+cp .env.example .env
+```
+
+Em seguida, inicie a API em um terminal:
+
+```bash
+npm run dev:api
+```
+
+Inicie a aplicação web em outro terminal:
+
+```bash
+npm run dev:web
+```
+
+Endereços locais:
+
+- Web: http://localhost:5173
+- API: http://localhost:3000/api
+- Verificação da API: http://localhost:3000/api/health
+
+> O ambiente local usa PostgreSQL e Redis em contêineres. A conexão com Neon será configurada para os ambientes hospedados. Prisma, autenticação e regras de negócio ainda serão implementados nas próximas etapas.
+
+## Aplicativo mobile
+
+A base Flutter está em `apps/mobile`. Para gerar os diretórios nativos Android e iOS na primeira execução:
+
+```bash
+cd apps/mobile
+flutter create --platforms=android,ios .
+flutter pub get
+flutter run
+```
+
+## Arquitetura e planejamento
+
+- [Arquitetura inicial](docs/arquitetura.md)
+- [Roadmap de desenvolvimento](docs/roadmap.md)
+
+## Princípios do produto
+
+1. **Multi-tenant:** cada usuário só poderá acessar os próprios dados; o isolamento será aplicado no backend e reforçado no banco.
 2. **Autorização:** permissões baseadas em papéis (RBAC), separando usuário e administrador.
-3. **Assinaturas:** recursos e limites serão controlados pelo plano ativo, sem confiar em verificações feitas apenas no frontend.
-4. **Segurança:** segredos ficam em variáveis de ambiente; senhas serão armazenadas com hash seguro; operações sensíveis terão validação e auditoria.
-5. **Evolução incremental:** cada etapa será implementada e validada antes de avançar para a próxima.
-
-## Desenvolvimento
-
-Os comandos de instalação e execução serão documentados junto com a criação de cada aplicação. Consulte [a arquitetura](docs/arquitetura.md) e o [roadmap](docs/roadmap.md).
+3. **Assinaturas:** recursos e limites serão controlados pelo backend conforme o plano ativo.
+4. **Segurança:** segredos ficam em variáveis de ambiente; dados sensíveis não devem ser versionados.
+5. **Evolução incremental:** cada etapa será implementada e validada antes de avançar.
 
 ## Situação atual
 
-O repositório está no início da construção. A estrutura e a documentação serão estabelecidas primeiro; em seguida serão criadas a API, a aplicação web e o aplicativo mobile.
+A fundação do monorepo foi criada: API NestJS com endpoint de saúde, aplicação web inicial, ponto de partida Flutter e serviços locais PostgreSQL/Redis. O produto ainda está em desenvolvimento e não deve ser usado para armazenar dados financeiros reais.
