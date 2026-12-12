@@ -39,13 +39,23 @@ O schema Prisma fica em `apps/api/prisma/schema.prisma`. A estrutura inicial já
 
 ## Configuração local
 
-Requisitos: Node.js 22 e npm. Para a API, copie `.env.example` para `.env` e configure `DATABASE_URL` com a credencial restrita do Neon. Não coloque senhas em arquivos versionados.
+Requisitos: Node.js 22 LTS (mesma versão usada na validação contínua) e npm. Execute os comandos a partir da pasta raiz do repositório. Para a API, crie o arquivo `.env` a partir de `.env.example` e configure `DATABASE_URL` com a credencial restrita do Neon. Não coloque senhas em arquivos versionados.
+
+No Windows PowerShell, caso ainda não tenha criado o arquivo `.env`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Instale as dependências na raiz do monorepo e gere o Prisma Client:
 
 ```bash
 npm install
-cp .env.example .env
+npm run prisma:generate
 npm run dev:api
 ```
+
+O comando `dev:api` também executa `prisma generate` automaticamente antes de iniciar o NestJS em modo watch. A geração manual acima é útil na primeira configuração ou quando o schema Prisma for alterado.
 
 Em outro terminal:
 
