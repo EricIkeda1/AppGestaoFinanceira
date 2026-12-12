@@ -51,7 +51,7 @@ const initialGoals:GoalItem[] = [
   {id:3,title:'Reserva de emergência',current:2400,target:10000,icon:Home,tone:'orange'},
 ];
 const money = (n:number) => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api').replace(/\/$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3001/api').replace(/\/$/, '');
 
 type PlanDto = {
   id: string;
