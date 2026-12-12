@@ -485,29 +485,20 @@ class _HomeShellState extends State<HomeShell> {
   );
 
   Widget _topBar() => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
+    padding: const EdgeInsets.fromLTRB(20, 13, 20, 10),
     child: Row(children: [
-      Container(
-        width: 38, height: 38,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFFA783FF), Color(0xFF6738DF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-          borderRadius: BorderRadius.circular(13),
-        ),
-        child: const Icon(Icons.auto_graph_rounded, color: Colors.white, size: 22),
-      ),
-      const SizedBox(width: 10),
-      const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('CR3S1A', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 17, letterSpacing: -.5)),
-        Text('GESTÃO FINANCEIRA', style: TextStyle(color: muted, fontWeight: FontWeight.w700, letterSpacing: 1, fontSize: 7)),
-      ]),
-      const Spacer(),
+      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Olá, Eric 👋', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 19, letterSpacing: -.5)),
+        SizedBox(height: 3),
+        Text('Que bom te ver de volta!', style: TextStyle(color: Color(0xFF716584), fontSize: 9, fontWeight: FontWeight.w500)),
+      ])),
       IconButton(
-        onPressed: () {},
-        style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: muted, side: const BorderSide(color: Color(0xFFECE6F7))),
-        icon: const Icon(Icons.notifications_none_rounded, size: 20),
+        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Você está em dia.'))),
+        style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, side: const BorderSide(color: Color(0xFFECE6F7))),
+        icon: const Icon(Icons.notifications_none_rounded, size: 19),
       ),
-      const SizedBox(width: 6),
-      const CircleAvatar(radius: 18, backgroundColor: Color(0xFFE9DEFF), child: Text('EY', style: TextStyle(color: purple, fontWeight: FontWeight.w800, fontSize: 11))),
+      const SizedBox(width: 5),
+      const CircleAvatar(radius: 17, backgroundColor: Color(0xFFE9DEFF), child: Text('EY', style: TextStyle(color: purple, fontWeight: FontWeight.w800, fontSize: 10))),
     ]),
   );
 
@@ -536,55 +527,61 @@ class _HomeShellState extends State<HomeShell> {
     key: const ValueKey('dashboard'),
     padding: const EdgeInsets.fromLTRB(18, 8, 18, 100),
     children: [
-      _heading('SEU RESUMO FINANCEIRO', 'Olá, Eric ✦', 'Sua vida financeira em um só lugar.'),
-      const SizedBox(height: 19),
       _balanceCard(),
-      const SizedBox(height: 12),
+      const SizedBox(height: 11),
       Row(children: [
-        Expanded(child: _metric('Meta do mês', '70%', Icons.track_changes_rounded, purple)),
-        const SizedBox(width: 11),
-        Expanded(child: _metric('Despesas hoje', 'R\$ 129,90', Icons.north_east_rounded, const Color(0xFFE49A67))),
+        Expanded(child: _quickAccess('Transações', Icons.swap_horiz_rounded, () => setState(() => selected = 1))),
+        const SizedBox(width: 9),
+        Expanded(child: _quickAccess('Metas', Icons.track_changes_rounded, () => setState(() => selected = 2))),
+        const SizedBox(width: 9),
+        Expanded(child: _quickAccess('Relatórios', Icons.bar_chart_rounded, () => setState(() => selected = 3))),
       ]),
-      const SizedBox(height: 15),
+      const SizedBox(height: 14),
       _flowCard(),
-      const SizedBox(height: 15),
+      const SizedBox(height: 14),
       _recentCard(),
     ],
   );
 
-  Widget _balanceCard() => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(24),
-      gradient: const LinearGradient(colors: [Color(0xFF9166F1), Color(0xFF6034C8), Color(0xFF3B1C82)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-      boxShadow: [BoxShadow(color: purple.withValues(alpha: .22), blurRadius: 22, offset: const Offset(0, 10))],
-    ),
-    child: Stack(children: [
-      Positioned(right: -35, bottom: -50, child: Icon(Icons.auto_graph_rounded, size: 170, color: Colors.white.withValues(alpha: .08))),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _quickAccess(String label, IconData icon, VoidCallback onTap) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(16),
+    child: Card(child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 7),
+      child: Column(children: [
+        Container(width: 34, height: 34, decoration: BoxDecoration(color: lavender, borderRadius: BorderRadius.circular(11)), child: Icon(icon, color: purple, size: 19)),
+        const SizedBox(height: 7),
+        Text(label, style: const TextStyle(color: ink, fontSize: 9, fontWeight: FontWeight.w700)),
+      ]),
+    )),
+  );
+
+  Widget _balanceCard() => Card(
+    child: Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF5F0FF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Text('Saldo total', style: TextStyle(color: Color(0xFFE8DFFF), fontSize: 12, fontWeight: FontWeight.w600)),
-          const Spacer(),
-          Icon(Icons.visibility_outlined, color: Colors.white.withValues(alpha: .8), size: 18),
+          Container(width: 33, height: 33, decoration: BoxDecoration(color: lavender, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.account_balance_wallet_outlined, color: purple, size: 18)),
+          const SizedBox(width: 9),
+          const Expanded(child: Text('Saldo total', style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700))),
+          IconButton(onPressed: () {}, visualDensity: VisualDensity.compact, icon: const Icon(Icons.visibility_outlined, size: 17, color: muted)),
         ]),
-        const SizedBox(height: 13),
-        const Text('R\$ 4.850,75', style: TextStyle(color: Colors.white, fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -1)),
-        const SizedBox(height: 9),
-        Row(children: [
-          const Icon(Icons.trending_up_rounded, color: Color(0xFFB5F2D5), size: 16),
-          const SizedBox(width: 4),
-          const Text('12,8%', style: TextStyle(color: Color(0xFFB5F2D5), fontSize: 10, fontWeight: FontWeight.w800)),
-          const SizedBox(width: 5),
-          Text('em relação ao mês passado', style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 9)),
-        ]),
-        const SizedBox(height: 20),
+        const SizedBox(height: 5),
+        const Text('R\$ 4.850,75', style: TextStyle(color: ink, fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+        const SizedBox(height: 5),
         const Row(children: [
-          _BalanceDetail('RECEITAS', 'R\$ 5.200,00'),
-          SizedBox(width: 24),
-          _BalanceDetail('DESPESAS', 'R\$ 349,80'),
+          Icon(Icons.trending_up_rounded, color: Color(0xFF259B74), size: 14),
+          SizedBox(width: 3),
+          Text('+ 12,4%', style: TextStyle(color: Color(0xFF259B74), fontSize: 9, fontWeight: FontWeight.w800)),
+          SizedBox(width: 4),
+          Text('em relação ao mês passado', style: TextStyle(color: muted, fontSize: 8)),
         ]),
       ]),
-    ]),
+    ),
   );
 
   Widget _metric(String title, String value, IconData icon, Color color) => Card(child: Padding(
@@ -599,33 +596,20 @@ class _HomeShellState extends State<HomeShell> {
   ));
 
   Widget _flowCard() {
-    const heights = [35.0,48.0,42.0,58.0,50.0,70.0,62.0,82.0,76.0,90.0,80.0,96.0];
-    const months = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+    const months = ['Jan','Fev','Mar','Abr','Mai','Jun'];
     return Card(child: Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(15),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Fluxo financeiro', style: TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w800)),
+        Row(children: [
+          const Expanded(child: Text('Evolução financeira', style: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w800))),
+          TextButton(onPressed: () => setState(() => selected = 3), child: const Text('Ver relatório', style: TextStyle(fontSize: 9))),
+        ]),
         const SizedBox(height: 4),
-        const Text('Sua evolução ao longo do ano', style: TextStyle(color: muted, fontSize: 10)),
-        const SizedBox(height: 19),
-        SizedBox(height: 115, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(heights.length, (index) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-              Expanded(child: Align(alignment: Alignment.bottomCenter, child: Container(
-                height: heights[index],
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  gradient: const LinearGradient(colors: [Color(0xFFB18EFF), Color(0xFF7446D8)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-                ),
-              ))),
-              const SizedBox(height: 7),
-              Text(months[index], style: const TextStyle(color: muted, fontSize: 8)),
-            ]),
-          ),
-        )))),
+        const Text('Acompanhe seu crescimento mês a mês.', style: TextStyle(color: muted, fontSize: 9)),
         const SizedBox(height: 13),
-        const Row(children: [_LegendDot(color: purple, label: 'Receitas'), SizedBox(width: 16), _LegendDot(color: Color(0xFFE6A06C), label: 'Despesas')]),
+        SizedBox(height: 112, width: double.infinity, child: CustomPaint(painter: _MiniLineChartPainter())),
+        const SizedBox(height: 4),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: months.map((month) => Text(month, style: const TextStyle(color: muted, fontSize: 8))).toList()),
       ]),
     ));
   }
@@ -695,9 +679,9 @@ class _HomeShellState extends State<HomeShell> {
     children: [
       _heading('SEUS OBJETIVOS', 'Metas financeiras', 'Pequenos passos constroem grandes conquistas.'),
       const SizedBox(height: 18),
-      _goal('Viagem dos sonhos', 'R\$ 3.500 de R\$ 5.000', .70, Icons.flight_takeoff_rounded),
+      _goal('Viagem de férias', 'R\$ 3.500 de R\$ 5.000', .70, Icons.flight_takeoff_rounded),
       const SizedBox(height: 12),
-      _goal('Comprar um carro', 'R\$ 8.000 de R\$ 20.000', .40, Icons.directions_car_filled_outlined),
+      _goal('Novo notebook', 'R\$ 1.200 de R\$ 3.000', .40, Icons.laptop_mac_rounded),
       const SizedBox(height: 12),
       _goal('Reserva de emergência', 'R\$ 2.400 de R\$ 10.000', .24, Icons.shield_outlined),
       const SizedBox(height: 14),
@@ -842,6 +826,68 @@ class MobilePlansPage extends StatelessWidget {
       const Text('Valores demonstrativos. A cobrança ainda não está integrada.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 9)),
     ]),
   );
+}
+
+class _MiniLineChartPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    const values = [0.30, 0.42, 0.51, 0.47, 0.62, 0.61, 0.69, 0.82, 0.78, 0.94];
+    final left = 4.0;
+    final right = size.width - 5;
+    final top = 8.0;
+    final bottom = size.height - 8;
+    final width = right - left;
+    final height = bottom - top;
+
+    final gridPaint = Paint()
+      ..color = const Color(0xFFEFEAF6)
+      ..strokeWidth = 1;
+    for (var i = 0; i < 4; i++) {
+      final y = top + (height / 3) * i;
+      canvas.drawLine(Offset(left, y), Offset(right, y), gridPaint);
+    }
+
+    final points = <Offset>[];
+    for (var i = 0; i < values.length; i++) {
+      points.add(Offset(left + width * i / (values.length - 1), bottom - height * values[i]));
+    }
+
+    final line = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final previous = points[i - 1];
+      final current = points[i];
+      final middle = (previous.dx + current.dx) / 2;
+      line.cubicTo(middle, previous.dy, middle, current.dy, current.dx, current.dy);
+    }
+
+    final fill = Path.from(line)
+      ..lineTo(points.last.dx, bottom)
+      ..lineTo(points.first.dx, bottom)
+      ..close();
+    final fillPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0x557E43E8), Color(0x007E43E8)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Rect.fromLTWH(0, top, size.width, height));
+    canvas.drawPath(fill, fillPaint);
+
+    final linePaint = Paint()
+      ..color = purple
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(line, linePaint);
+
+    final dotPaint = Paint()..color = purple;
+    for (final point in points) {
+      canvas.drawCircle(point, 2.2, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _BalanceDetail extends StatelessWidget {
