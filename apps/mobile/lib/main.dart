@@ -430,7 +430,7 @@ class _HomeShellState extends State<HomeShell> {
               SegmentedButton<bool>(
                 segments: const [
                   ButtonSegment(value: false, label: Text('Despesa'), icon: Icon(Icons.receipt_long_rounded)),
-                  ButtonSegment(value: true, label: Text('Receita'), icon: Icon(Icons.south_west_rounded)),
+                  ButtonSegment(value: true, label: Text('Receita'), icon: Icon(Icons.add_card_rounded)),
                 ],
                 selected: {income},
                 onSelectionChanged: (v) => setSheetState(() => income = v.first),
@@ -446,7 +446,7 @@ class _HomeShellState extends State<HomeShell> {
                   if (title.text.trim().isEmpty || amount == null || amount <= 0) return;
                   Navigator.pop(context, FinanceTransaction(
                     title.text.trim(), 'Adicionada agora', amount, income,
-                    income ? Icons.south_west_rounded : Icons.receipt_long_rounded,
+                    income ? Icons.add_card_rounded : Icons.receipt_long_rounded,
                   ));
                 },
                 child: const Text('Salvar transação'),
@@ -894,7 +894,7 @@ class _HomeShellState extends State<HomeShell> {
     contentPadding: EdgeInsets.zero,
     leading: Icon(icon, color: purple, size: 20),
     title: Text(title, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w600)),
-    trailing: const Icon(Icons.chevron_right_rounded, color: muted, size: 19),
+    trailing: const Icon(Icons.circle_outlined, color: muted, size: 19),
     onTap: onTap ?? () {},
   );
 }
