@@ -37,7 +37,7 @@ const navItems: { label: Page; icon: typeof LayoutDashboard }[] = [
 
 function Brand() {
   return <a className="brand" href="#" aria-label="CR3S1A início">
-    <span className="brand-symbol"><Activity size={23} strokeWidth={2.7} /></span>
+    <img className="brand-symbol-image" src="/assets/cr3s1a-mark.svg" alt="" />
     <span className="brand-name">CR3S1A<small>GESTÃO FINANCEIRA INTELIGENTE</small></span>
   </a>;
 }
