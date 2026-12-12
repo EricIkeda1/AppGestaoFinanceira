@@ -1,0 +1,18 @@
+{
+  "name": "cr3s1a",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev --workspace @cr3s1a/api",
+    "dev:web": "npm run dev --workspace @cr3s1a/web",
+    "build:api": "npm run build --workspace @cr3s1a/api",
+    "build:web": "npm run build --workspace @cr3s1a/web"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
