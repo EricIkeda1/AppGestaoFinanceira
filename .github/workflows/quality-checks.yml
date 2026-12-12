@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/cr3s1a-reference-ui"]
+    branches: [main]
 
 permissions:
   contents: read
@@ -20,6 +20,20 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build:web
+
+  api:
+    name: NestJS and Prisma build
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci?sslmode=disable
+      DIRECT_URL: postgresql://ci:ci@127.0.0.1:5432/ci?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build:api
 
   mobile:
     name: Flutter analyze
