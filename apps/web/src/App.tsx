@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
   Activity, ArrowDownLeft, ArrowUpRight, Bell, CalendarDays, ChevronDown,
   CircleHelp, CreditCard, FileChartColumnIncreasing, LayoutDashboard, LogOut,
@@ -57,7 +57,7 @@ function App() {
     [transactions, query],
   );
 
-  function addTransaction(event: React.FormEvent<HTMLFormElement>) {
+  function addTransaction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!description.trim() || !amount.trim()) return;
     const numericAmount = Number(amount.replace(',', '.'));
