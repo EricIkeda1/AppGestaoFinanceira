@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Activity, Bell, CalendarDays, Check, ChevronDown,
   CircleHelp, Cloud, CreditCard, Crown, FileChartColumnIncreasing, Home,
@@ -51,6 +51,22 @@ const initialGoals:GoalItem[] = [
   {id:3,title:'Reserva de emergência',current:2400,target:10000,icon:Home,tone:'orange'},
 ];
 const money = (n:number) => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api').replace(/\\/$/, '');
+
+type PlanDto = {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  currency: string;
+  features: string[];
+  limits: Record<string, unknown>;
+};
+
+const planMoney = (value:number, currency:string) =>
+  new Intl.NumberFormat('pt-BR',{style:'currency',currency}).format(value);
 
 function Brand() {
   return <a className="brand" href="#" aria-label="CR3S1A"><img src="/assets/cr3s1a-mark.svg" alt=""/><span><b>CR3S1A</b><small>GESTÃO FINANCEIRA INTELIGENTE</small></span></a>;
@@ -255,12 +271,65 @@ function SettingsRow({icon:Icon,title,subtitle,onClick}:{icon:LucideIcon;title:s
 }
 
 function PlansPage({onChoose}:{onChoose:()=>void}){
-  const plans=[
-    {name:'Free',price:'Grátis',period:'para sempre',description:'Para começar a organizar sua vida financeira.',icon:Wallet,features:['Controle de receitas e despesas','Até 3 metas financeiras','Resumo mensal','Acesso em um dispositivo'],button:'Plano atual',current:true},
-    {name:'Pro',price:'R$ 18,90',period:'/mês',description:'Mais clareza para quem quer evoluir.',icon:Zap,features:['Tudo do plano Free','Metas ilimitadas','Relatórios avançados','Sincronização entre dispositivos','Exportação de dados'],button:'Assinar Pro',popular:true},
-    {name:'Premium',price:'R$ 29,90',period:'/mês',description:'Sua vida financeira em outro nível.',icon:Crown,features:['Tudo do plano Pro','Insights inteligentes','Planejamento avançado','Suporte prioritário','Novos recursos primeiro'],button:'Assinar Premium'},
-  ];
-  return <section className="plans-grid">{plans.map(plan=>{const Icon=plan.icon;return <article key={plan.name} className={`plan-card ${plan.popular?'popular':''}`}>{plan.popular&&<span className="popular-label">MAIS POPULAR</span>}<i className={plan.name.toLowerCase()}><Icon size={22}/></i><h2>{plan.name}</h2><p>{plan.description}</p><div className="plan-price"><b>{plan.price}</b><span>{plan.period}</span></div><button className={plan.current?'current-plan': 'button-primary'} onClick={plan.current?()=>{}:onChoose}>{plan.button}</button><div className="goal-separator"/><small>O QUE ESTÁ INCLUÍDO</small><ul>{plan.features.map(feature=><li key={feature}><Check size={14}/>{feature}</li>)}</ul></article>;})}</section>;
+  const [plans,setPlans]=useState<PlanDto[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState<string|null>(null);
+  const [annual,setAnnual]=useState(false);
+  const [reload,setReload]=useState(0);
+
+  useEffect(()=>{
+    const controller=new AbortController();
+    setLoading(true);
+    setError(null);
+    fetch(`${API_BASE_URL}/plans`,{signal:controller.signal})
+      .then(async response=>{
+        if(!response.ok) throw new Error(`Não foi possível carregar os planos (HTTP ${response.status}).`);
+        return response.json() as Promise<{plans:PlanDto[]}>;
+      })
+      .then(payload=>{
+        if(!Array.isArray(payload.plans)) throw new Error('A API retornou uma resposta inesperada.');
+        setPlans(payload.plans);
+      })
+      .catch(reason=>{
+        if(reason instanceof Error && reason.name==='AbortError') return;
+        setError(reason instanceof Error ? reason.message : 'Não foi possível carregar os planos.');
+      })
+      .finally(()=>{
+        if(!controller.signal.aborted) setLoading(false);
+      });
+    return ()=>controller.abort();
+  },[reload]);
+
+  if(loading) return <section className="plans-state"><span className="plans-spinner"/><strong>Carregando planos...</strong><p>Consultando o catálogo no Neon.</p></section>;
+  if(error) return <section className="plans-state plans-error"><strong>Não foi possível carregar o catálogo</strong><p>{error}</p><button className="button-primary" onClick={()=>setReload(value=>value+1)}>Tentar novamente</button></section>;
+  if(plans.length===0) return <section className="plans-state"><strong>Nenhum plano disponível</strong><p>Não há planos ativos cadastrados no momento.</p></section>;
+
+  return <div className="plans-page">
+    <div className="plans-billing-switch" role="group" aria-label="Periodicidade de cobrança">
+      <button className={!annual?'selected':''} onClick={()=>setAnnual(false)}>Mensal</button>
+      <button className={annual?'selected':''} onClick={()=>setAnnual(true)}>Anual <span>20% OFF</span></button>
+    </div>
+    <section className="plans-grid">{plans.map(plan=>{
+      const Icon=plan.code==='PREMIUM'?Crown:plan.code==='PRO'?Zap:Wallet;
+      const price=annual?plan.annualPrice:plan.monthlyPrice;
+      const period=plan.monthlyPrice===0?'para sempre':annual?'/ano':'/mês';
+      const buttonLabel=plan.code==='FREE'?'Plano gratuito':`Escolher ${plan.name}`;
+      const features=Array.isArray(plan.features)?plan.features:[];
+      return <article key={plan.id} className={`plan-card ${plan.code==='PRO'?'popular':''}`}>
+        {plan.code==='PRO'&&<span className="popular-label">MAIS POPULAR</span>}
+        <i className={plan.code.toLowerCase()}><Icon size={22}/></i>
+        <h2>{plan.name}</h2>
+        <p>{plan.description}</p>
+        <div className="plan-price"><b>{price===0?'Grátis':planMoney(price,plan.currency)}</b><span>{period}</span></div>
+        {annual&&plan.monthlyPrice>0&&<small className="annual-equivalent">{planMoney(price/12,plan.currency)} por mês no plano anual</small>}
+        <button className={plan.code==='FREE'?'current-plan':'button-primary'} onClick={onChoose}>{buttonLabel}</button>
+        <div className="goal-separator"/>
+        <small>O QUE ESTÁ INCLUÍDO</small>
+        <ul>{features.map(feature=><li key={feature}><Check size={14}/>{feature}</li>)}</ul>
+      </article>;
+    })}</section>
+    <p className="plans-billing-note">Os valores e benefícios vêm do catálogo do Neon. A contratação será liberada quando login e gateway de pagamento estiverem integrados.</p>
+  </div>;
 }
 
 export default App;
