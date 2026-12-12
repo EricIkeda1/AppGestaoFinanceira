@@ -621,3 +621,93 @@ button:focus-visible,input:focus-visible{outline:3px solid #9c7af955;outline-off
   .cr3-footer{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.page-transition{animation:none}}
+
+/* Desktop refinement: more compact cards, more legible text */
+@media (min-width: 901px) {
+  .topbar{height:58px;padding-left:22px;padding-right:22px}
+  .cr3-content{padding:3px 20px 14px}
+  .page-titlebar{margin-bottom:11px;min-height:38px}
+  .page-titlebar h1{font-size:31px}
+  .page-titlebar p{font-size:13px;color:#292044}
+  .reference-dashboard{gap:10px}
+  .reference-overview{gap:10px}
+  .reference-summary-grid{gap:7px}
+  .reference-metric{min-height:72px;padding:9px 10px;gap:8px;border-radius:12px}
+  .reference-metric-icon{width:29px;height:29px;flex-basis:29px}
+  .reference-metric-icon svg{width:19px;height:19px}
+  .reference-metric small{font-size:10px;color:#423657}
+  .reference-metric strong{font-size:17px;letter-spacing:-.35px}
+  .reference-metric em{font-size:9px}
+  .reference-chart-card{min-height:218px;padding:11px 13px 9px;border-radius:13px}
+  .reference-card-heading h2{font-size:16px;letter-spacing:-.35px}
+  .reference-card-heading p{font-size:10px;color:#726887}
+  .chart-balance{font-size:10px;padding:5px 9px}
+  .reference-chart{height:162px;margin-top:3px}
+  .reference-transactions,.reference-goals{min-height:306px;padding:12px;border-radius:13px}
+  .reference-add{font-size:9px;padding:8px 10px}
+  .reference-filters{gap:5px;margin:9px 0 5px}
+  .reference-filters button{font-size:10px;padding:6px 10px}
+  .reference-transaction-list .transaction-row{min-height:48px;gap:8px;padding:6px 0}
+  .reference-transaction-list .transaction-icon{width:28px;height:28px;flex-basis:28px}
+  .reference-transaction-list .transaction-description b{font-size:11px;color:#241b3c}
+  .reference-transaction-list .transaction-description small{font-size:9px;color:#756b86}
+  .reference-transaction-list .transaction-value{font-size:10px;min-width:88px}
+  .reference-see-all,.reference-text-link{font-size:10px}
+  .reference-featured-goal{min-height:88px;margin:9px 0 9px;padding:9px}
+  .reference-featured-goal .large-ring{width:60px;height:60px;flex-basis:60px}
+  .reference-featured-goal .large-ring>div{width:48px;height:48px}
+  .reference-featured-goal .large-ring b{font-size:16px}
+  .reference-featured-goal strong{font-size:10px}
+  .reference-featured-goal span{font-size:9px}
+  .trip-thumbnail{width:66px}
+  .reference-subheading{font-size:12px;margin-bottom:3px}
+  .reference-mini-goals{gap:0}
+  .reference-mini-goals .mini-goal-row{padding:5px 0;gap:7px}
+  .reference-mini-goals .mini-goal-icon{width:25px;height:25px;flex-basis:25px}
+  .reference-mini-goals .mini-goal-row strong{font-size:10px}
+  .reference-mini-goals .mini-goal-row small{font-size:9px}
+  .reference-mini-goals .mini-goal-row>b{font-size:9px}
+  .mini-goal-track{margin-top:4px}
+  .reference-bottom-panels{gap:10px}
+  .reference-bottom-card{min-height:158px;padding:11px 12px 9px;border-radius:13px}
+  .bottom-panel-title h2{font-size:14px}
+  .reports-mini-content{gap:8px;margin-top:9px}
+  .mini-bars{height:82px;gap:6px}
+  .mini-bars span{width:11px}
+  .reports-mini-values{gap:4px}
+  .reports-mini-values>div{padding:5px 7px}
+  .reports-mini-values small{font-size:9px;color:#756b86}
+  .reports-mini-values strong{font-size:12px}
+  .planning-mini>p,.settings-mini>p{font-size:9px;margin:3px 0 8px 24px;color:#756b86}
+  .budget-mini-list{gap:8px;margin-top:5px}
+  .budget-mini-list>div{grid-template-columns:18px minmax(58px,.7fr) 1fr 26px;gap:5px}
+  .budget-mini-list b,.budget-mini-list strong{font-size:9px}
+  .budget-mini-track{height:5px}
+  .settings-mini>button:not(.reference-see-all){font-size:10px;padding:7px 0}
+  .plan-mini-grid{gap:5px}
+  .plan-mini-grid>div{padding:6px 4px;gap:4px}
+  .plan-mini-grid i{width:23px;height:23px}
+  .plan-mini-grid b{font-size:9px}
+  .plan-mini-grid small{font-size:8px}
+  .plan-mini-grid strong{font-size:8px;padding:5px 2px}
+  .reference-bottom-card .reference-see-all{margin-top:6px;padding-top:6px}
+  .cr3-footer{margin-top:10px;padding-top:7px;font-size:8px}
+  .footer-logo b{font-size:13px}
+  .sidebar-profile{height:51px}
+  .side-link{height:38px;min-height:38px;font-size:13px}
+  .side-label{font-size:9px}
+}
+@media (min-width: 1440px) {
+  .cr3-content{padding-left:22px;padding-right:22px}
+  .reference-dashboard{grid-template-columns:minmax(0,1.23fr) minmax(275px,.92fr) minmax(300px,1fr)}
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  .reference-dashboard{gap:9px}
+  .reference-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .reference-metric{padding:8px 7px;gap:6px}
+  .reference-metric-icon{width:25px;height:25px;flex-basis:25px}
+  .reference-metric small{font-size:9px}
+  .reference-metric strong{font-size:14px}
+  .reference-card-heading h2{font-size:14px}
+  .reference-transaction-list .transaction-value{min-width:78px;font-size:9px}
+}
