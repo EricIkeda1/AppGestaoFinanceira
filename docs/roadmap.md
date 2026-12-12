@@ -8,7 +8,7 @@ O desenvolvimento é incremental. Uma etapa só deve ser considerada concluída 
 - [x] Definir organização do monorepo.
 - [x] Criar base da API NestJS com endpoint de saúde.
 - [x] Preparar ambiente local com Docker Compose.
-- [ ] Configurar Prisma e conexão PostgreSQL/Neon.
+- [x] Configurar Prisma 7 e conexão PostgreSQL/Neon.
 - [ ] Configurar validação, formatação e testes automatizados.
 
 ## Etapa 2 — Identidade e segurança
@@ -36,14 +36,17 @@ O desenvolvimento é incremental. Uma etapa só deve ser considerada concluída 
 - [x] Criar telas de Transações, Metas, Relatórios e Planejamento.
 - [x] Criar Configurações e catálogo visual de planos.
 - [x] Criar formulários demonstrativos de transação e meta.
-- [ ] Conectar telas à API e remover dados fictícios.
+- [ ] Conectar dashboard, transações e metas à API e remover dados fictícios.
 - [ ] Implementar edição/exclusão de transações e metas.
 - [ ] Validar acessibilidade e experiência em diferentes navegadores.
 
 ## Etapa 5 — Planos e administração
 
 - [x] Criar apresentação visual dos planos Free, Pro e Premium.
+- [x] Persistir catálogo Free/Pro/Premium no Neon.
+- [x] Expor catálogo pela API NestJS e conectar as telas web/mobile.
 - [ ] Controle de funcionalidades e limites por plano.
+- [ ] Baseline da migration inicial no histórico do Prisma antes de executar migrations futuras em produção.
 - [ ] Assinaturas e integração com gateway de pagamento.
 - [ ] Webhooks idempotentes.
 - [ ] Painel administrativo.
