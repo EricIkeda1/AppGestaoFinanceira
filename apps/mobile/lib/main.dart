@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 void main() => runApp(const Cr3s1aApp());
@@ -899,69 +902,394 @@ class _HomeShellState extends State<HomeShell> {
   );
 }
 
-class MobilePlansPage extends StatelessWidget {
+const String _plansApiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'http://10.0.2.2:3000/api',
+);
+
+class _MobilePlan {
+  const _MobilePlan({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.description,
+    required this.monthlyPrice,
+    required this.annualPrice,
+    required this.currency,
+    required this.features,
+  });
+
+  final String id;
+  final String code;
+  final String name;
+  final String description;
+  final double monthlyPrice;
+  final double annualPrice;
+  final String currency;
+  final List<String> features;
+
+  factory _MobilePlan.fromJson(Map<String, dynamic> json) => _MobilePlan(
+    id: json['id'] as String,
+    code: json['code'] as String,
+    name: json['name'] as String,
+    description: json['description'] as String,
+    monthlyPrice: (json['monthlyPrice'] as num).toDouble(),
+    annualPrice: (json['annualPrice'] as num).toDouble(),
+    currency: (json['currency'] as String? ?? 'BRL').trim(),
+    features: (json['features'] as List<dynamic>? ?? const [])
+        .whereType<String>()
+        .toList(),
+  );
+}
+
+class MobilePlansPage extends StatefulWidget {
   const MobilePlansPage({super.key});
 
-  Widget _planCard(BuildContext context, String name, String price, String period, String description, List<String> features, {bool highlighted = false, bool current = false}) {
-    final color = name == 'Premium' ? const Color(0xFFD89A3C) : purple;
+  @override
+  State<MobilePlansPage> createState() => _MobilePlansPageState();
+}
+
+class _MobilePlansPageState extends State<MobilePlansPage> {
+  List<_MobilePlan> plans = [];
+  bool isLoading = true;
+  bool isAnnual = false;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlans();
+  }
+
+  Future<void> _loadPlans() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    final client = HttpClient();
+    try {
+      final baseUrl = _plansApiBaseUrl.replaceFirst(RegExp(r'/+$'), '');
+      final request = await client.getUrl(Uri.parse('$baseUrl/plans'));
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      final response = await request.close();
+      final responseText = await utf8.decoder.bind(response).join();
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw HttpException(
+          'A API respondeu com o código ${response.statusCode}.',
+        );
+      }
+
+      final decoded = jsonDecode(responseText) as Map<String, dynamic>;
+      final rows = decoded['plans'] as List<dynamic>? ?? const [];
+      final loadedPlans = rows
+          .whereType<Map<String, dynamic>>()
+          .map(_MobilePlan.fromJson)
+          .toList();
+
+      if (!mounted) return;
+      setState(() {
+        plans = loadedPlans;
+        isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        errorMessage = error.toString();
+        isLoading = false;
+      });
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  String _price(double value, String currency) {
+    if (value == 0) return 'Grátis';
+    return '$currency ${value.toStringAsFixed(2).replaceAll('.', ',')}';
+  }
+
+  void _showBillingMessage(String planName) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'O plano $planName está no catálogo. A contratação será liberada após a integração de login e pagamento.',
+        ),
+      ),
+    );
+  }
+
+  Widget _planCard(_MobilePlan plan) {
+    final isPremium = plan.code == 'PREMIUM';
+    final isPro = plan.code == 'PRO';
+    final color = isPremium
+        ? const Color(0xFFD89A3C)
+        : isPro
+            ? purple
+            : const Color(0xFF259B74);
+    final icon = isPremium
+        ? Icons.workspace_premium_rounded
+        : isPro
+            ? Icons.bolt_rounded
+            : Icons.wallet_outlined;
+    final selectedPrice = isAnnual ? plan.annualPrice : plan.monthlyPrice;
+    final period = plan.monthlyPrice == 0
+        ? 'para sempre'
+        : isAnnual
+            ? '/ano'
+            : '/mês';
+
     return Card(
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
-          gradient: highlighted ? const LinearGradient(colors: [Color(0xFFF8F3FF), Colors.white], begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
-          border: highlighted ? Border.all(color: const Color(0xFFBBA1F6)) : null,
+          gradient: isPro
+              ? const LinearGradient(
+                  colors: [Color(0xFFF8F3FF), Colors.white],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          border: isPro
+              ? Border.all(color: const Color(0xFFBBA1F6))
+              : null,
         ),
         padding: const EdgeInsets.all(18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Container(width: 39, height: 39, decoration: BoxDecoration(color: color.withValues(alpha: .11), borderRadius: BorderRadius.circular(12)), child: Icon(name == 'Free' ? Icons.wallet_outlined : name == 'Pro' ? Icons.bolt_rounded : Icons.workspace_premium_rounded, color: color)),
-            const SizedBox(width: 10),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, style: const TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w900)),
-              Text(description, style: const TextStyle(color: muted, fontSize: 9)),
-            ])),
-            if (highlighted) const Text('POPULAR', style: TextStyle(color: purple, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .8)),
-          ]),
-          const SizedBox(height: 17),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(price, style: const TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900)),
-            const SizedBox(width: 5),
-            Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(period, style: const TextStyle(color: muted, fontSize: 9))),
-          ]),
-          const SizedBox(height: 14),
-          SizedBox(width: double.infinity, child: current
-            ? OutlinedButton(onPressed: null, child: const Text('Plano atual'))
-            : FilledButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('A assinatura $name será ativada quando o billing for integrado.'))), child: Text('Assinar $name'))),
-          const SizedBox(height: 13),
-          const Divider(color: Color(0xFFF0ECF6)),
-          const SizedBox(height: 7),
-          const Text('O QUE ESTÁ INCLUÍDO', style: TextStyle(color: muted, fontSize: 8, letterSpacing: 1, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 12),
-          ...features.map((feature) => Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: Row(children: [const Icon(Icons.check_circle_rounded, color: Color(0xFF269B74), size: 15), const SizedBox(width: 8), Expanded(child: Text(feature, style: const TextStyle(color: Color(0xFF6F6682), fontSize: 10))) ]),
-          )),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 41,
+                  height: 41,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: .11),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(icon, color: color),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        plan.name,
+                        style: const TextStyle(
+                          color: ink,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        plan.description,
+                        style: const TextStyle(color: muted, fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ),
+                if (isPro)
+                  const Text(
+                    'POPULAR',
+                    style: TextStyle(
+                      color: purple,
+                      fontSize: 8,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: .8,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _price(selectedPrice, plan.currency),
+                  style: const TextStyle(
+                    color: ink,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    period,
+                    style: const TextStyle(color: muted, fontSize: 10),
+                  ),
+                ),
+              ],
+            ),
+            if (isAnnual && plan.monthlyPrice > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Text(
+                  '${_price(selectedPrice / 12, plan.currency)} por mês no plano anual',
+                  style: const TextStyle(
+                    color: Color(0xFF269B74),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 15),
+            SizedBox(
+              width: double.infinity,
+              child: plan.code == 'FREE'
+                  ? OutlinedButton(
+                      onPressed: null,
+                      child: const Text('Plano gratuito'),
+                    )
+                  : FilledButton(
+                      onPressed: () => _showBillingMessage(plan.name),
+                      child: Text('Escolher ${plan.name}'),
+                    ),
+            ),
+            const SizedBox(height: 13),
+            const Divider(color: Color(0xFFF0ECF6)),
+            const SizedBox(height: 8),
+            const Text(
+              'O QUE ESTÁ INCLUÍDO',
+              style: TextStyle(
+                color: muted,
+                fontSize: 8,
+                letterSpacing: 1,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...plan.features.map(
+              (feature) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF269B74),
+                      size: 16,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        feature,
+                        style: const TextStyle(
+                          color: Color(0xFF6F6682),
+                          fontSize: 10,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Planos', style: TextStyle(fontWeight: FontWeight.w800)), backgroundColor: const Color(0xFFF7F4FF)),
-    body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 28), children: [
-      const Text('Escolha como quer evoluir.', style: TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900, letterSpacing: -.7)),
-      const SizedBox(height: 6),
-      const Text('Planos pensados para cada momento da sua organização financeira.', style: TextStyle(color: muted, fontSize: 10, height: 1.5)),
-      const SizedBox(height: 18),
-      _planCard(context, 'Free', 'Grátis', 'para sempre', 'Para começar a se organizar.', ['Controle de receitas e despesas', 'Até 3 metas financeiras', 'Resumo mensal', 'Acesso em um dispositivo'], current: true),
-      const SizedBox(height: 12),
-      _planCard(context, 'Pro', 'R\$ 19,90', '/mês', 'Mais clareza para evoluir.', ['Tudo do plano Free', 'Metas ilimitadas', 'Relatórios avançados', 'Sincronização entre dispositivos', 'Exportação de dados'], highlighted: true),
-      const SizedBox(height: 12),
-      _planCard(context, 'Premium', 'R\$ 29,90', '/mês', 'Sua vida financeira em outro nível.', ['Tudo do plano Pro', 'Insights inteligentes', 'Planejamento avançado', 'Suporte prioritário', 'Novos recursos primeiro']),
-      const SizedBox(height: 12),
-      const Text('Valores demonstrativos. A cobrança ainda não está integrada.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 9)),
-    ]),
+    appBar: AppBar(
+      title: const Text('Planos', style: TextStyle(fontWeight: FontWeight.w800)),
+      backgroundColor: const Color(0xFFF7F4FF),
+    ),
+    body: isLoading
+        ? const Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 13),
+                Text('Carregando planos do Neon...', style: TextStyle(color: muted, fontSize: 11)),
+              ],
+            ),
+          )
+        : errorMessage != null
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_rounded, color: muted, size: 38),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Não foi possível carregar os planos',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: ink, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: muted, fontSize: 10),
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton.icon(
+                        onPressed: _loadPlans,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Tentar novamente'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : plans.isEmpty
+                ? const Center(
+                    child: Text(
+                      'Nenhum plano ativo foi encontrado.',
+                      style: TextStyle(color: muted),
+                    ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+                    children: [
+                      const Text(
+                        'Escolha como quer evoluir.',
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 23,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -.7,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Planos atualizados diretamente do catálogo do CR3S1A.',
+                        style: TextStyle(color: muted, fontSize: 10, height: 1.5),
+                      ),
+                      const SizedBox(height: 16),
+                      SegmentedButton<bool>(
+                        segments: const [
+                          ButtonSegment(value: false, label: Text('Mensal')),
+                          ButtonSegment(value: true, label: Text('Anual · 20% OFF')),
+                        ],
+                        selected: {isAnnual},
+                        onSelectionChanged: (selection) {
+                          setState(() => isAnnual = selection.first);
+                        },
+                      ),
+                      const SizedBox(height: 17),
+                      ...plans.map(
+                        (plan) => Padding(
+                          padding: const EdgeInsets.only(bottom: 13),
+                          child: _planCard(plan),
+                        ),
+                      ),
+                      const Text(
+                        'Os preços e benefícios são consultados no Neon. A cobrança ainda depende da integração de autenticação e gateway.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: muted, fontSize: 9, height: 1.5),
+                      ),
+                    ],
+                  ),
   );
 }
 
