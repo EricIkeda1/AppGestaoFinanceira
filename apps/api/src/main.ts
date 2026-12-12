@@ -30,7 +30,7 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  const port = Number(process.env.PORT ?? 3000);
+  const port = Number(process.env.PORT ?? 3001);
   await app.listen(port);
   console.log(`CR3S1A API disponível em http://localhost:${port}/api`);
 }
