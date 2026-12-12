@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: cr3s1a-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cr3s1a
+      POSTGRES_USER: cr3s1a
+      POSTGRES_PASSWORD: cr3s1a_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - cr3s1a_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cr3s1a -d cr3s1a"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: cr3s1a-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - cr3s1a_redis_data:/data
+
+volumes:
+  cr3s1a_postgres_data:
+  cr3s1a_redis_data:
