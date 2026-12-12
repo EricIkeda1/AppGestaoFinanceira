@@ -536,3 +536,88 @@ button:focus-visible,input:focus-visible{outline:3px solid #9c7af955;outline-off
   .reference-bottom-panels .reference-card-heading h2{white-space:normal}
   .footer-right{font-size:7px}
 }
+
+
+/* Legibilidade e movimento entre páginas — CR3S1A */
+:root{font-size:16px}
+.side-link{font-size:13px;min-height:42px}
+.side-label{font-size:9px}
+.brand small{font-size:8px}
+.page-titlebar h1{font-size:30px}
+.page-titlebar p{font-size:12px}
+.eyebrow{font-size:9px}
+.reference-metric{gap:10px;padding:13px}
+.reference-metric small{font-size:9px}
+.reference-metric strong{font-size:17px}
+.reference-metric em{font-size:9px}
+.reference-card-heading h2{font-size:15px}
+.reference-card-heading p{font-size:10px}
+.reference-add{font-size:9px;padding:9px 11px}
+.reference-filters button{font-size:9px;padding:7px 11px}
+.reference-transaction-list .transaction-row{min-height:59px;gap:9px}
+.reference-transaction-list .transaction-description b{font-size:10px}
+.reference-transaction-list .transaction-description small{font-size:8px}
+.reference-transaction-list .transaction-value{font-size:9px;min-width:82px}
+.reference-see-all,.reference-text-link{font-size:9px}
+.reference-subheading{font-size:11px}
+.reference-mini-goals .mini-goal-row strong{font-size:9px}
+.reference-mini-goals .mini-goal-row small{font-size:8px}
+.bottom-panel-title h2{font-size:13px}
+.reports-mini-values small{font-size:8px}
+.reports-mini-values strong{font-size:12px}
+.planning-mini>p,.settings-mini>p{font-size:8px}
+.budget-mini-list b,.budget-mini-list strong{font-size:8px}
+.settings-mini>button:not(.reference-see-all){font-size:9px;padding:10px 0}
+.plan-mini-grid b{font-size:9px}
+.plan-mini-grid small{font-size:8px}
+.plan-mini-grid strong{font-size:8px}
+.transaction-description b{font-size:10px}
+.transaction-description small{font-size:9px}
+.transaction-date{font-size:9px}
+.transaction-value{font-size:10px}
+.metric-card>div{font-size:10px}
+.metric-card>strong{font-size:21px}
+.metric-card>small{font-size:9px}
+.table-heading h2,.panel-heading h2{font-size:15px}
+.table-heading p,.panel-heading p{font-size:10px}
+.search-box input{font-size:10px}
+.filter-pills button{font-size:9px}
+.table-footer{font-size:9px}
+.goal-card h3{font-size:13px}
+.goal-card>p,.goal-card-footer,.goal-card-footer small{font-size:9px}
+.goal-card-amount b{font-size:18px}
+.section-title h2{font-size:15px}
+.section-title p{font-size:10px}
+.planning-hero p,.goals-hero p{font-size:10px}
+.settings-row b{font-size:12px}
+.settings-row small{font-size:9px}
+.plan-card h2{font-size:18px}
+.plan-card>p{font-size:9px}
+.plan-card li{font-size:9px}
+.form-field{font-size:10px}
+.form-field input{font-size:12px}
+.demo-warning{font-size:9px}
+.page-transition{min-width:0;animation:cr3-page-enter 280ms cubic-bezier(.2,.75,.25,1) both;transform-origin:top center}
+@keyframes cr3-page-enter{from{opacity:0;transform:translateY(9px) scale(.996);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:640px){
+  .page-titlebar h1{font-size:27px}
+  .page-titlebar p{font-size:11px}
+  .reference-metric{padding:9px 7px;gap:6px}
+  .reference-metric small{font-size:8px}
+  .reference-metric strong{font-size:13px}
+  .reference-metric em{font-size:8px}
+  .reference-card-heading h2{font-size:14px}
+  .reference-card-heading p{font-size:9px}
+  .reference-transaction-list .transaction-description b{font-size:10px}
+  .reference-transaction-list .transaction-description small{font-size:9px}
+  .reference-transaction-list .transaction-value{font-size:9px}
+  .bottom-panel-title h2{font-size:12px}
+  .plan-mini-grid b{font-size:8px}
+  .plan-mini-grid small{font-size:7px}
+  .plan-mini-grid strong{font-size:8px}
+  .reports-mini-values small{font-size:8px}
+  .reports-mini-values strong{font-size:11px}
+  .budget-mini-list b,.budget-mini-list strong{font-size:7px}
+  .cr3-footer{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.page-transition{animation:none}}
