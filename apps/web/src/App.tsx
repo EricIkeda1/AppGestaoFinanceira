@@ -36,16 +36,16 @@ function App() {
         <div className="workspace-label">MENU PRINCIPAL</div>
         <nav>
           <a className="nav-item active" href="#"><LayoutDashboard size={18}/> Visão geral</a>
-          <a className="nav-item" href="#"><Wallet size={18}/> Transações</a>
+          <a className="nav-item" href="#transacoes"><Wallet size={18}/> Transações</a>
           <a className="nav-item" href="#metas"><Target size={18}/> Metas financeiras</a>
-          <a className="nav-item" href="#transacoes"><CreditCard size={18}/> Transações</a>
           <a className="nav-item" href="#relatorios"><BarChart3 size={18}/> Relatórios</a>
           <a className="nav-item" href="#planejamento"><CalendarRange size={18}/> Planejamento</a>
+          <a className="nav-item" href="#orcamento"><TrendingUp size={18}/> Orçamento mensal</a>
         </nav>
         <div className="workspace-label secondary-label">PREFERÊNCIAS</div>
         <nav>
           <a className="nav-item" href="#configuracoes"><Settings size={18}/> Configurações</a>
-          <a className="nav-item" href="#planos"><Crown size={18}/> Planos</a>
+          <a className="nav-item" href="#planos"><Crown size={18}/> Planos e assinatura</a>
           <a className="nav-item" href="#"><CircleHelp size={18}/> Central de ajuda</a>
         </nav>
         <div className="sidebar-bottom">
@@ -135,6 +135,39 @@ function App() {
             <div className="transaction-list">{transactions.map((item) => { const Icon = item.icon; return <div className="transaction" key={item.title}><div className={`transaction-icon ${item.type}`}><Icon size={18}/></div><div className="transaction-info"><strong>{item.title}</strong><small>{item.category} · {item.date}</small></div><strong className={item.type === 'income' ? 'amount income' : 'amount'}>{item.amount}</strong></div>; })}</div>
           </section>
           <section className="quick-settings" id="configuracoes"><div><span className="quick-settings-icon"><SlidersHorizontal size={17}/></span><div><strong>Seu espaço financeiro</strong><small>Personalize categorias, notificações e preferências da sua conta.</small></div></div><a href="#planos" id="planos"><Crown size={15}/> Conhecer planos</a></section>
+          <section className="extra-sections-grid">
+            <article className="panel planning-panel" id="planejamento">
+              <div className="panel-heading"><div><h2>Planejamento financeiro</h2><p className="muted">Organize o próximo mês com antecedência.</p></div><CalendarRange size={19} className="goal-icon"/></div>
+              <div className="planning-total"><span>Orçamento mensal planejado</span><strong>R$ 5.000,00</strong></div>
+              <div className="budget-line"><div><span>Alimentação</span><b>R$ 850,00</b></div><i><span style={{width:'68%'}}/></i></div>
+              <div className="budget-line"><div><span>Moradia</span><b>R$ 1.500,00</b></div><i><span style={{width:'82%'}}/></i></div>
+              <div className="budget-line"><div><span>Transporte</span><b>R$ 420,00</b></div><i><span style={{width:'42%'}}/></i></div>
+              <div className="budget-line"><div><span>Lazer</span><b>R$ 300,00</b></div><i><span style={{width:'30%'}}/></i></div>
+            </article>
+            <article className="panel budget-panel" id="orcamento">
+              <div className="panel-heading"><div><h2>Orçamento mensal</h2><p className="muted">Acompanhe seus limites de gastos.</p></div><Wallet size={19} className="goal-icon"/></div>
+              <div className="budget-highlight"><small>Disponível para gastar</small><strong>R$ 1.930,10</strong><span>38,6% do orçamento ainda disponível</span></div>
+              <div className="progress-track"><span className="progress-goal" style={{width:'61.4%'}}/></div>
+              <div className="budget-summary"><span>Utilizado <b>R$ 3.069,90</b></span><span>Limite <b>R$ 5.000,00</b></span></div>
+              <p className="budget-tip">✦ Dica: revise as categorias que estão próximas do limite para manter seu planejamento em dia.</p>
+            </article>
+          </section>
+          <section className="panel settings-panel" id="configuracoes">
+            <div className="panel-heading"><div><h2>Configurações da conta</h2><p className="muted">Gerencie suas preferências e a segurança do seu espaço.</p></div><Settings size={19} className="goal-icon"/></div>
+            <div className="settings-options">
+              <div><span className="settings-symbol"><Settings size={17}/></span><span><strong>Perfil de usuário</strong><small>Nome, e-mail e foto do perfil</small></span><b>Editar perfil ↗</b></div>
+              <div><span className="settings-symbol"><Bell size={17}/></span><span><strong>Notificações</strong><small>Alertas de movimentações e metas</small></span><b>Gerenciar ↗</b></div>
+              <div><span className="settings-symbol"><ShieldCheck size={17}/></span><span><strong>Privacidade e segurança</strong><small>Proteção e acesso à sua conta</small></span><b>Configurar ↗</b></div>
+            </div>
+          </section>
+          <section className="plans-section" id="planos">
+            <div className="plans-heading"><div><p className="eyebrow">ESCOLHA SEU PRÓXIMO NÍVEL</p><h2>Planos CR3S1A</h2><p>Mais clareza, controle e inteligência para sua vida financeira.</p></div></div>
+            <div className="plans-grid">
+              <article className="plan-card"><span>ESSENCIAL</span><h3>Gratuito</h3><strong>R$ 0<small>/mês</small></strong><p>Para começar a organizar sua vida financeira.</p><ul><li>Controle de receitas e despesas</li><li>Metas financeiras</li><li>Resumo mensal</li></ul><button>Plano atual</button></article>
+              <article className="plan-card featured"><span>MAIS POPULAR</span><h3>Pro</h3><strong>R$ 19,90<small>/mês</small></strong><p>Mais ferramentas para evoluir com planejamento.</p><ul><li>Relatórios detalhados</li><li>Planejamento avançado</li><li>Personalização e categorias</li></ul><button>Conhecer o Pro</button></article>
+              <article className="plan-card"><span>COMPLETO</span><h3>Premium</h3><strong>R$ 29,90<small>/mês</small></strong><p>Uma visão completa para suas decisões.</p><ul><li>Todos os recursos Pro</li><li>Mais de um planejamento</li><li>Recursos exclusivos</li></ul><button>Conhecer Premium</button></article>
+            </div>
+          </section>
           <footer className="footer">© 2026 CR3S1A <span>Planeje. Controle. Conquiste.</span><a href="#">Privacidade</a></footer>
         </div>
       </section>
