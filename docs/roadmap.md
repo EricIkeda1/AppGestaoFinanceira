@@ -1,57 +1,61 @@
 # Roadmap de desenvolvimento
 
-O desenvolvimento será incremental. Cada etapa deverá ter implementação, testes e documentação antes de ser considerada concluída.
+O desenvolvimento é incremental. Uma etapa só deve ser considerada concluída depois de implementação e validação técnica.
 
 ## Etapa 1 — Fundação
 
 - [x] Criar repositório e documentação inicial.
 - [x] Definir organização do monorepo.
-- [ ] Criar estrutura inicial da API NestJS.
-- [ ] Configurar Prisma e conexão PostgreSQL.
-- [ ] Preparar ambiente local com Docker Compose.
-- [ ] Configurar validação, formatação e testes.
+- [x] Criar base da API NestJS com endpoint de saúde.
+- [x] Preparar ambiente local com Docker Compose.
+- [ ] Configurar Prisma e conexão PostgreSQL/Neon.
+- [ ] Configurar validação, formatação e testes automatizados.
 
 ## Etapa 2 — Identidade e segurança
 
 - [ ] Cadastro e autenticação.
 - [ ] Recuperação de acesso.
-- [ ] Perfil do usuário.
+- [ ] Perfil persistido do usuário.
 - [ ] Papéis e permissões (RBAC).
-- [ ] Testes de isolamento de dados.
+- [ ] Testes de isolamento de dados entre usuários.
 
 ## Etapa 3 — Gestão financeira
 
-- [ ] Contas financeiras.
-- [ ] Categorias.
-- [ ] Receitas e despesas.
+- [ ] Modelagem de contas e categorias.
+- [ ] Receitas e despesas persistidas.
 - [ ] Transferências.
 - [ ] Lançamentos recorrentes.
-- [ ] Resumo mensal e dashboard.
+- [ ] Dashboard alimentado pela API.
+- [ ] Metas persistidas e acompanhamento de progresso.
 
 ## Etapa 4 — Aplicação web
 
-- [ ] Identidade visual CR3S1A.
-- [ ] Layout responsivo.
-- [ ] Dashboard.
-- [ ] Transações e categorias.
-- [ ] Metas e planejamento.
-- [ ] Perfil e configurações.
+- [x] Aplicar identidade visual CR3S1A.
+- [x] Criar layout responsivo e navegação por seções.
+- [x] Criar primeira versão visual do dashboard e gráficos.
+- [x] Criar telas-base de Transações, Metas, Relatórios, Planejamento e Configurações.
+- [x] Criar formulário demonstrativo de nova transação.
+- [ ] Conectar telas à API e remover dados fictícios.
+- [ ] Implementar filtros, categorias e edição/exclusão de transações.
+- [ ] Validar acessibilidade e experiência em diferentes navegadores.
 
 ## Etapa 5 — Planos e administração
 
 - [ ] Catálogo de planos Free, Pro e Premium.
-- [ ] Controle de funcionalidades por plano.
-- [ ] Assinaturas e integração de pagamento.
+- [ ] Controle de funcionalidades e limites por plano.
+- [ ] Assinaturas e integração com gateway de pagamento.
 - [ ] Webhooks idempotentes.
 - [ ] Painel administrativo.
 - [ ] Auditoria administrativa.
 
 ## Etapa 6 — Mobile e sincronização
 
-- [ ] Aplicativo Flutter.
+- [x] Construir base Flutter com Material 3.
+- [x] Criar navegação e telas-base de Início, Transações, Metas, Relatórios e Perfil.
+- [x] Criar fluxo local demonstrativo de nova transação.
 - [ ] Autenticação integrada à API.
-- [ ] Dashboard e transações.
-- [ ] Sincronização e tratamento de conectividade.
+- [ ] Persistência e sincronização com web.
+- [ ] Tratamento de conectividade e modo offline.
 - [ ] Testes em Android e iOS.
 
 ## Etapa 7 — Operação e lançamento
@@ -61,4 +65,4 @@ O desenvolvimento será incremental. Cada etapa deverá ter implementação, tes
 - [ ] Observabilidade e monitoramento.
 - [ ] Pipeline de integração contínua.
 - [ ] Deploy de produção.
-- [ ] Revisão de segurança e documentação de operação.
+- [ ] Revisão de segurança, privacidade e operação.
