@@ -35,43 +35,82 @@ Endpoints públicos:
 
 Web e mobile consultam esses endpoints. A API usa o papel `cr3s1a_catalog_reader`, que tem permissão de leitura somente em `public.plans`; não pode consultar as tabelas privadas `users` e `subscriptions`.
 
-O schema Prisma fica em `apps/api/prisma/schema.prisma`. A estrutura inicial já foi criada na branch `production` do Neon e os três planos foram cadastrados.
+O schema Prisma fica em `apps/api/prisma/schema.prisma`. A estrutura inicial já foi criada no Neon e os três planos foram cadastrados.
 
-## Configuração local
+## Desenvolvimento local sem Docker
 
-Requisitos: Node.js 22 LTS (mesma versão usada na validação contínua) e npm. Execute os comandos a partir da pasta raiz do repositório. Para a API, crie o arquivo `.env` a partir de `.env.example` e configure `DATABASE_URL` com a credencial restrita do Neon. Não coloque senhas em arquivos versionados.
+**Docker não é necessário para executar o CR3S1A localmente.** A aplicação usa o Neon PostgreSQL pela internet. O arquivo `infra/docker/docker-compose.yml` é apenas uma alternativa para quem quiser subir PostgreSQL e Redis locais; não execute `docker compose up` para o fluxo padrão abaixo. Redis também não é necessário para consultar os planos.
 
-No Windows PowerShell, caso ainda não tenha criado o arquivo `.env`:
+Requisitos: Node.js 22 LTS e npm. Execute os comandos a partir da pasta raiz do repositório.
+
+### 1. Configurar a API
+
+Crie o arquivo `.env` na raiz a partir de `.env.example`:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Instale as dependências na raiz do monorepo e gere o Prisma Client:
+No `.env`, informe a conexão Neon em `DATABASE_URL` e mantenha a porta local da API em `PORT=3001`. Não coloque senhas em arquivos versionados. `DIRECT_URL` é apenas para operações administrativas de migration; não é necessária para executar a API de leitura dos planos.
 
-```bash
+Instale as dependências e gere o Prisma Client:
+
+```powershell
 npm install
 npm run prisma:generate
+```
+
+Inicie a API:
+
+```powershell
 npm run dev:api
 ```
 
-O comando `dev:api` também executa `prisma generate` automaticamente antes de iniciar o NestJS em modo watch. A geração manual acima é útil na primeira configuração ou quando o schema Prisma for alterado.
+O comando `dev:api` também executa `prisma generate` automaticamente antes de iniciar o NestJS em modo watch. A API deve ficar disponível em `http://localhost:3001/api`.
 
-Em outro terminal:
+### 2. Configurar o frontend web
 
-```bash
+O Vite carrega as variáveis locais a partir da pasta `apps/web`. Crie `apps/web/.env.local` a partir do exemplo:
+
+```powershell
+Copy-Item apps/web/.env.example apps/web/.env.local
+```
+
+O arquivo deve conter:
+
+```env
+VITE_API_URL=http://localhost:3001/api
+```
+
+Em outro terminal, na raiz do repositório, inicie o frontend:
+
+```powershell
 npm run dev:web
 ```
 
-Variáveis principais:
+Abra `http://localhost:5173`.
+
+### 3. Testar a API
+
+Com o terminal da API ainda aberto, teste em outro terminal:
+
+```powershell
+curl.exe http://127.0.0.1:3001/api/plans
+```
+
+A resposta deve ser JSON com os planos ativos cadastrados no Neon.
+
+### Variáveis principais
+
 - `DATABASE_URL`: conexão da aplicação com o Neon.
-- `DIRECT_URL`: conexão direta administrativa, necessária apenas para tarefas de migration; use uma credencial apropriada e não compartilhe.
-- `VITE_API_URL`: endereço base da API web, por padrão `http://localhost:3000/api`.
+- `DIRECT_URL`: conexão direta administrativa, apenas para migrations.
+- `PORT`: porta local da API; padrão do projeto: `3001`.
 - `WEB_ORIGIN`: origem permitida pelo CORS.
+- `VITE_API_URL`: URL da API no frontend; configurada em `apps/web/.env.local`.
 
 Validação e geração Prisma:
 
-```bash
+```powershell
 npm run prisma:validate
 npm run prisma:generate
 npm run build:api
@@ -80,12 +119,12 @@ npm run build:web
 
 ### Aplicativo Flutter
 
-No emulador Android local, a API do computador normalmente fica acessível por `10.0.2.2`:
+No emulador Android local, use `10.0.2.2` para acessar a API do computador:
 
-```bash
+```powershell
 cd apps/mobile
 flutter pub get
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3001/api
 ```
 
 Em ambiente publicado, passe a URL HTTPS da API por `--dart-define=API_BASE_URL=...`.
@@ -93,9 +132,8 @@ Em ambiente publicado, passe a URL HTTPS da API por `--dart-define=API_BASE_URL=
 ## Endereços locais
 
 - Web: http://localhost:5173
-- API: http://localhost:3000/api
-- Saúde da API: http://localhost:3000/api/health
-- Catálogo: http://localhost:3000/api/plans
+- API: http://localhost:3001/api
+- Catálogo: http://localhost:3001/api/plans
 
 ## Banco e migrações
 
@@ -116,7 +154,7 @@ AppGestaoFinanceira/
 │   ├── api/                 # API NestJS + Prisma
 │   └── mobile/              # Aplicativo Flutter
 ├── packages/contracts/      # Contratos compartilhados
-├── infra/docker/            # Serviços locais
+├── infra/docker/            # Alternativa opcional, não necessária no fluxo padrão
 ├── docs/                    # Arquitetura, identidade visual e roadmap
 └── .github/workflows/       # Build web/API e análise Flutter
 ```
