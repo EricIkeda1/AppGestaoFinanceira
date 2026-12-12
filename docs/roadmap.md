@@ -30,18 +30,19 @@ O desenvolvimento é incremental. Uma etapa só deve ser considerada concluída 
 
 ## Etapa 4 — Aplicação web
 
-- [x] Aplicar identidade visual CR3S1A.
-- [x] Criar layout responsivo e navegação por seções.
-- [x] Criar primeira versão visual do dashboard e gráficos.
-- [x] Criar telas-base de Transações, Metas, Relatórios, Planejamento e Configurações.
-- [x] Criar formulário demonstrativo de nova transação.
+- [x] Aplicar identidade visual CR3S1A baseada na referência.
+- [x] Criar layout responsivo e sidebar de navegação.
+- [x] Criar dashboard com indicadores, gráficos e metas.
+- [x] Criar telas de Transações, Metas, Relatórios e Planejamento.
+- [x] Criar Configurações e catálogo visual de planos.
+- [x] Criar formulários demonstrativos de transação e meta.
 - [ ] Conectar telas à API e remover dados fictícios.
-- [ ] Implementar filtros, categorias e edição/exclusão de transações.
+- [ ] Implementar edição/exclusão de transações e metas.
 - [ ] Validar acessibilidade e experiência em diferentes navegadores.
 
 ## Etapa 5 — Planos e administração
 
-- [ ] Catálogo de planos Free, Pro e Premium.
+- [x] Criar apresentação visual dos planos Free, Pro e Premium.
 - [ ] Controle de funcionalidades e limites por plano.
 - [ ] Assinaturas e integração com gateway de pagamento.
 - [ ] Webhooks idempotentes.
@@ -60,9 +61,9 @@ O desenvolvimento é incremental. Uma etapa só deve ser considerada concluída 
 
 ## Etapa 7 — Operação e lançamento
 
+- [x] Adicionar workflow de build web e análise estática Flutter.
 - [ ] Filas com Redis e BullMQ.
 - [ ] Notificações.
 - [ ] Observabilidade e monitoramento.
-- [ ] Pipeline de integração contínua.
 - [ ] Deploy de produção.
 - [ ] Revisão de segurança, privacidade e operação.
