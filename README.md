@@ -4,13 +4,12 @@ O CR3S1A é um produto SaaS de gestão financeira pessoal, com experiência web 
 
 ## Produto
 
-- Dashboard com saldo, indicadores, fluxo financeiro e metas.
-- Histórico de receitas e despesas com pesquisa e filtros.
-- Cadastro demonstrativo de transações e metas.
-- Relatórios com gráficos e distribuição por categoria.
-- Planejamento de orçamento mensal.
-- Perfil, configurações e planos Free, Pro e Premium.
-- Aplicação web responsiva e aplicativo Flutter com Material 3.
+- Dashboard financeiro responsivo.
+- Histórico de receitas e despesas com filtros.
+- Metas e relatórios demonstrativos.
+- Catálogo de planos Free, Pro e Premium carregado do Neon PostgreSQL.
+- API NestJS com Prisma 7.
+- Aplicativo Flutter com Material 3, consumindo o mesmo endpoint de planos.
 
 ## Tecnologias
 
@@ -20,40 +19,30 @@ O CR3S1A é um produto SaaS de gestão financeira pessoal, com experiência web 
 | Gráficos web | Recharts |
 | Ícones web | Lucide React |
 | Aplicativo mobile | Flutter + Material 3 |
-| API | NestJS |
-| Banco de dados | PostgreSQL (Neon em produção) |
-| ORM e migrações | Prisma (a integrar) |
-| Filas | Redis + BullMQ (a integrar) |
+| API | NestJS 11 |
+| Banco de dados | Neon PostgreSQL |
+| ORM | Prisma ORM 7 + PostgreSQL adapter |
+| Filas | Redis + BullMQ (planejado) |
 | Pagamentos | Gateway a definir |
 
-## Identidade visual
+## Planos no Neon
 
-A interface segue a referência visual CR3S1A: roxo e lavanda, fundos com brilhos suaves, superfícies claras com bordas discretas, cards arredondados, gráficos em gradiente e detalhes de glassmorphism. A web inclui sidebar, status de nuvem e sincronização, Dashboard, Transações, Metas, Relatórios, Planejamento, Configurações e Planos. O mobile usa Flutter com Material 3 e inclui boas-vindas, login/cadastro demonstrativos, Dashboard, Transações, Metas, Relatórios, Perfil e catálogo de planos.
+A tabela `public.plans` é a fonte de verdade para nome, descrição, preços, periodicidade, benefícios e limites.
 
-Consulte [o guia de identidade visual](docs/identidade-visual.md) e os arquivos SVG em `apps/web/public/assets/`.
+Endpoints públicos:
+- `GET /api/plans` — lista os planos ativos.
+- `GET /api/plans/:code` — retorna um plano pelo código (`FREE`, `PRO` ou `PREMIUM`).
 
-## Estrutura do repositório
+Web e mobile consultam esses endpoints. A API usa o papel `cr3s1a_catalog_reader`, que tem permissão de leitura somente em `public.plans`; não pode consultar as tabelas privadas `users` e `subscriptions`.
 
-```text
-AppGestaoFinanceira/
-├── apps/
-│   ├── web/                 # Aplicação React
-│   │   └── public/assets/   # Marca, fundos e ilustrações SVG
-│   ├── api/                 # API NestJS
-│   └── mobile/              # Aplicativo Flutter
-├── packages/contracts/      # Contratos compartilhados
-├── infra/docker/            # Serviços locais
-├── docs/                    # Arquitetura, identidade visual e roadmap
-└── .github/workflows/       # Verificações automatizadas
-```
+O schema Prisma fica em `apps/api/prisma/schema.prisma`. A estrutura inicial já foi criada na branch `production` do Neon e os três planos foram cadastrados.
 
-## Executar web e API
+## Configuração local
 
-Requisitos: Node.js 20+ e npm. Docker Desktop é necessário para subir os serviços locais.
+Requisitos: Node.js 22 e npm. Para a API, copie `.env.example` para `.env` e configure `DATABASE_URL` com a credencial restrita do Neon. Não coloque senhas em arquivos versionados.
 
 ```bash
 npm install
-docker compose -f infra/docker/docker-compose.yml up -d
 cp .env.example .env
 npm run dev:api
 ```
@@ -64,30 +53,66 @@ Em outro terminal:
 npm run dev:web
 ```
 
-Endereços locais:
-- Web: http://localhost:5173
-- API: http://localhost:3000/api
-- Saúde da API: http://localhost:3000/api/health
+Variáveis principais:
+- `DATABASE_URL`: conexão da aplicação com o Neon.
+- `DIRECT_URL`: conexão direta administrativa, necessária apenas para tarefas de migration; use uma credencial apropriada e não compartilhe.
+- `VITE_API_URL`: endereço base da API web, por padrão `http://localhost:3000/api`.
+- `WEB_ORIGIN`: origem permitida pelo CORS.
 
-## Aplicativo mobile
+Validação e geração Prisma:
+
+```bash
+npm run prisma:validate
+npm run prisma:generate
+npm run build:api
+npm run build:web
+```
+
+### Aplicativo Flutter
+
+No emulador Android local, a API do computador normalmente fica acessível por `10.0.2.2`:
 
 ```bash
 cd apps/mobile
-flutter create --platforms=android,ios .
 flutter pub get
-flutter run
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api
 ```
 
-## Validação
+Em ambiente publicado, passe a URL HTTPS da API por `--dart-define=API_BASE_URL=...`.
 
-O workflow `.github/workflows/quality-checks.yml` executa o build web e a análise estática do Flutter em Pull Requests para `main`.
+## Endereços locais
+
+- Web: http://localhost:5173
+- API: http://localhost:3000/api
+- Saúde da API: http://localhost:3000/api/health
+- Catálogo: http://localhost:3000/api/plans
+
+## Banco e migrações
+
+A estrutura de usuários, planos e assinaturas está provisionada no Neon. Como essa base foi criada antes de ativar Prisma Migrate, a migração inicial do repositório deve ser marcada como baseline no banco de produção antes de usar `prisma migrate deploy`. Não execute `migrate deploy` contra a produção antes dessa etapa com a conexão direta administrativa.
 
 ## Estado atual e limitações
 
-As interfaces web e mobile incluem dados de demonstração. O cadastro local de transações/metas ainda não persiste no banco e não sincroniza entre dispositivos. Login/cadastro real, autenticação com provedores, API financeira, Prisma/Neon, isolamento multi-tenant, billing, webhooks e painel administrativo continuam pendentes. Não use esta versão para armazenar dados financeiros reais.
+O catálogo de planos e preços é consultado no Neon por meio da API. A estrutura `users` e `subscriptions` está preparada, mas cadastro/autenticação real, associação de assinatura a um usuário, checkout, cobranças, webhooks e controle de acesso por plano ainda não foram implementados. Os botões de contratação continuam informativos; não efetuam cobrança.
 
-## Arquitetura e planejamento
+As demais telas financeiras ainda contêm dados demonstrativos e não devem ser usadas para registrar dados financeiros reais.
 
-- [Arquitetura inicial](docs/arquitetura.md)
+## Estrutura do repositório
+
+```text
+AppGestaoFinanceira/
+├── apps/
+│   ├── web/                 # Aplicação React
+│   ├── api/                 # API NestJS + Prisma
+│   └── mobile/              # Aplicativo Flutter
+├── packages/contracts/      # Contratos compartilhados
+├── infra/docker/            # Serviços locais
+├── docs/                    # Arquitetura, identidade visual e roadmap
+└── .github/workflows/       # Build web/API e análise Flutter
+```
+
+## Documentação
+
+- [Arquitetura](docs/arquitetura.md)
 - [Identidade visual](docs/identidade-visual.md)
-- [Roadmap de desenvolvimento](docs/roadmap.md)
+- [Roadmap](docs/roadmap.md)
