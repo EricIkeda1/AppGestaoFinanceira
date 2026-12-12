@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import {
-  Activity, ArrowDownLeft, ArrowUpRight, Bell, CalendarDays, ChevronDown,
+  ArrowDownLeft, ArrowUpRight, Bell, CalendarDays, ChevronDown,
   CircleHelp, CreditCard, FileChartColumnIncreasing, LayoutDashboard, LogOut,
   Menu, Plus, Search, Settings, ShieldCheck, Sparkles, Target, Wallet, X,
 } from 'lucide-react';
